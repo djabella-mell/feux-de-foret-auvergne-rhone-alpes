@@ -5,7 +5,7 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 **Région :** Auvergne-Rhône-Alpes
 **Commanditaire :** direction du SDMIS 69 (Rhône et Métropole de Lyon). Commande « Saison feux 2027 », réponse attendue le 11 décembre 2026.
 
-## Rôles
+## Équipe et rôles
 
 | Rôle | Responsable de | Membre |
 |---|---|---|
@@ -14,17 +14,40 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 | Responsable qualité et conformité | Règles de qualité, tests, données personnelles | Lynda LAZRI |
 | Responsable pipeline et modèle | Chargement, consolidation, entrepôt | Yakoub KEBAILI |
 
-## Contenu
+## Où trouver quoi (rendu du 22/11/2026)
 
-- `docs/analyse/` : analyses individuelles de la commande
-- `docs/glossaire.md` : glossaire du projet
-- `docs/sources/` : dossier de sources v1 (fiches d'identité, inventaire, matrice questions × sources, profils de qualité, tableau de minimisation, décision face au manque)
-- `docs/modele/` : modèle de données cible et entrepôt (couches bronze, silver et marts, consolidation multi-sources), règles de qualité et résultats
-- `pipeline/` : script qui construit l'entrepôt à partir des silos (`python pipeline/construire_entrepot.py`)
-  puis `python pipeline/sources_longues.py` : indice forêt météo reconstitué depuis 1958 (SAFRAN) et détections satellitaires FIRMS
-- `kpi/` : atelier 1 du groupe G12, KPI du seuil de déclenchement (notebook, note PDF, résultats)
-- `dashboard/` : tableau de bord Streamlit « Saison feux 2027 » (cinq pages, lues depuis `data/marts/`)
-- `data/` (hors Git) : silos des sources d'origine (`data/bronze/`), base DuckDB qui les regroupe (`data/entrepot/feux_de_foret.duckdb`) et tables d'analyse exportées en Parquet (`data/marts/`)
+| Pièce demandée | Document |
+|---|---|
+| Analyses de la commande et questions analytiques | [docs/analyse/](docs/analyse/) (une analyse par membre) ; questions communes Q1 à Q4 en tête de [docs/sources/matrice.md](docs/sources/matrice.md) |
+| Glossaire | [docs/glossaire.md](docs/glossaire.md) |
+| Matrice questions × sources, source de vérité par donnée | [docs/sources/matrice.md](docs/sources/matrice.md) |
+| Description des sources (fiches d'identité) | [docs/sources/fiche-*.md](docs/sources/) : Météo des forêts, BDIFF, COG, BD Forêt V2, interventions SDMIS |
+| Inventaire des sources | [docs/sources/inventaire.md](docs/sources/inventaire.md) (v1) et [Inventaire_donnees_Saison_feux_2027.docx](docs/sources/Inventaire_donnees_Saison_feux_2027.docx) (v2) |
+| Profils de qualité, minimisation RGPD, décision face au manque | [profils-qualite.md](docs/sources/profils-qualite.md), [minimisation.md](docs/sources/minimisation.md), [decision-manque.md](docs/sources/decision-manque.md) |
+| **Modèle cible (3 parties : diagramme UML, lignage, annexe des sources)** | [docs/modele/rendu-modele-cible.md](docs/modele/rendu-modele-cible.md) |
+| Documentation technique de l'entrepôt (couches, consolidation, choix techniques) | [docs/modele/modele-cible.md](docs/modele/modele-cible.md) |
+| Règles de qualité et résultats | [docs/modele/regles-qualite.md](docs/modele/regles-qualite.md) |
+| Pipeline | [pipeline/](pipeline/) : `construire_entrepot.py` (bronze → silver → marts), puis `sources_longues.py` (IFM depuis 1958, détections FIRMS) |
+| Tableau de bord | [dashboard/](dashboard/) (Streamlit, lit `data/marts/`) |
+
+`data/` est hors Git (licence BDIFF, volume) : silos d'origine (`data/bronze/`), base DuckDB (`data/entrepot/feux_de_foret.duckdb`), Parquet (`data/marts/`).
+
+## Branches
+
+| Branche | Usage |
+|---|---|
+| `main` | Version de référence des rendus. On n'y pousse pas directement : on y fusionne les branches de travail relues. |
+| `feat/<sujet>` | Une branche par lot de travail (ex. `feat/dossier-sources-v1`, `feat/modele-cible-v1`), fusionnée dans `main` une fois relue par un autre membre. |
+| `analyse/commande` | Analyses individuelles de la commande (déjà fusionnée). |
+
+Convention de commit : `type(portée): message` en français (`docs`, `feat`, `fix`, `chore`).
+
+## État du travail au 22/11/2026
+
+- **Fait :** analyses individuelles, questions analytiques communes (Q1 à Q4), glossaire, cinq fiches sources, inventaire, matrice, profils de qualité, minimisation, décision face au manque. Entrepôt DuckDB construit (bronze, silver, marts) à partir de 12 sources, 38 règles de qualité exécutées (aucune règle bloquante en échec), tableau de bord en cinq pages.
+- **Modèle cible :** diagramme de classes, lignage et alignements documentés dans [rendu-modele-cible.md](docs/modele/rendu-modele-cible.md).
+- **En attente :** fichier des interventions du SDMIS (feux 2026, Rhône sous-représenté dans la BDIFF) ; seuil actuel et coût du dispositif renforcé (questions transmises à la direction).
+- **Suite :** historisation et couche gold en étoile (S4-S5) ; fiches à compléter pour les sources ajoutées le 19-20/11 ; BD Forêt hors région pour la comparaison nationale (Q4).
 
 ## Lancer le tableau de bord
 
