@@ -25,7 +25,7 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 | Inventaire des sources | [docs/sources/inventaire.md](docs/sources/inventaire.md) (v1) et [Inventaire_donnees_Saison_feux_2027.docx](docs/sources/Inventaire_donnees_Saison_feux_2027.docx) (v2) |
 | Profils de qualité, minimisation RGPD, décision face au manque | [profils-qualite.md](docs/sources/profils-qualite.md), [minimisation.md](docs/sources/minimisation.md), [decision-manque.md](docs/sources/decision-manque.md) |
 | **Modèle cible (3 parties : diagramme UML, lignage, annexe des sources)** | [docs/modele/rendu-modele-cible.md](docs/modele/rendu-modele-cible.md) |
-| Documentation technique de l'entrepôt (couches, consolidation, choix techniques) | [docs/modele/modele-cible.md](docs/modele/modele-cible.md) |
+| Documentation technique de l'entrepôt (couches, consolidation, choix techniques) | [docs/modele/entrepot-technique.md](docs/modele/entrepot-technique.md) |
 | Règles de qualité et résultats | [docs/modele/regles-qualite.md](docs/modele/regles-qualite.md) |
 | Pipeline | [pipeline/](pipeline/) : `construire_entrepot.py` (bronze → silver → marts), puis `sources_longues.py` (IFM depuis 1958, détections FIRMS) |
 | Tableau de bord | [dashboard/](dashboard/) (Streamlit, lit `data/marts/`) |

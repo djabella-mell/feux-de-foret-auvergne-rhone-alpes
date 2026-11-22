@@ -1,7 +1,7 @@
 # Règles de qualité et contrôles du pipeline v1 (18/11/2026)
 
 - **Responsable :** Lynda LAZRI (qualité et conformité) · **Relecture :** Yakoub KEBAILI (pipeline et modèle)
-- **S'applique à :** l'entrepôt décrit dans le [modèle cible](modele-cible.md), couches raw, staging et intermédiaire.
+- **S'applique à :** l'entrepôt décrit dans la [documentation technique de l'entrepôt](entrepot-technique.md), couches raw, staging et intermédiaire.
 - **Implémentation :** chaque règle est une requête dans `pipeline/construire_entrepot.py`, exécutée à chaque construction. Le résultat est enregistré dans `qualite.resultats_tests`.
 - **Résultats ci-dessous :** construction du 18/11/2026. Le périmètre est national (BDIFF : 52 810 feux, 97 départements) et la BD Forêt couvre Auvergne-Rhône-Alpes.
 

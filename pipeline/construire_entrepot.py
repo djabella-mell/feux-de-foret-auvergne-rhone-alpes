@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Construit l'entrepôt « feux de forêt » à partir des silos bronze.
 
-Couches (voir docs/modele/modele-cible.md) :
+Couches (voir docs/modele/entrepot-technique.md) :
   bronze  data/bronze/<source>/<extraction>/   fichiers tels que collectés (hors Git)
   raw     schéma raw            contenu des fichiers, en texte, + traçabilité
   staging schéma staging        une source à la fois : typer, renommer, dédoublonner, minimiser

@@ -1,7 +1,7 @@
 # Modèle cible : structure, lignage des données, sources (version d'étape, 22/11/2026)
 
 - **Équipe :** Melissa DJABELLA, Rayan IOUSSAIDENE, Lynda LAZRI, Yakoub KEBAILI
-- **Statut :** version d'étape, susceptible d'évoluer. La documentation technique complète de l'entrepôt (couches, idempotence, choix techniques) est dans [modele-cible.md](modele-cible.md) ; les règles de qualité dans [regles-qualite.md](regles-qualite.md).
+- **Statut :** version d'étape, susceptible d'évoluer. La documentation technique complète de l'entrepôt (couches, idempotence, choix techniques) est dans [entrepot-technique.md](entrepot-technique.md) ; les règles de qualité dans [regles-qualite.md](regles-qualite.md).
 - **Plan :** 1. diagramme de structure (UML, diagramme de classes) · 2. traitements et lignage des données · Annexe : sources utilisées.
 
 ---
@@ -210,11 +210,11 @@ Les colonnes décès et bâtiments détruits de la BDIFF restent en raw (hors Gi
 | BDIFF | MASA / IGN | https://bdiff.agriculture.gouv.fr/ | Usage non commercial, citation obligatoire, pas de redistribution | 18/11/2026 | [fiche-bdiff.md](../sources/fiche-bdiff.md) |
 | Code officiel géographique 2026 | Insee | https://www.insee.fr/fr/information/2560452 | Licence Ouverte 2.0 | 18/11/2026 | [fiche-cog-insee.md](../sources/fiche-cog-insee.md) |
 | BD Forêt V2 | IGN | https://geoservices.ign.fr/bdforet | Licence Ouverte 2.0 | 18/11/2026 | [fiche-bd-foret-v2.md](../sources/fiche-bd-foret-v2.md) |
-| ADMIN EXPRESS COG 2026 | IGN | https://geoservices.ign.fr/adminexpress | Licence Ouverte 2.0 | 18/11/2026 | [modele-cible.md §2.1](modele-cible.md) |
-| Statistiques des services d'incendie et de secours | DGSCGC | publication annuelle du ministère de l'Intérieur | Licence Ouverte 2.0 | 19/11/2026 | [modele-cible.md §9](modele-cible.md) |
-| Données climatologiques quotidiennes (Rhône) | Météo-France | https://meteo.data.gouv.fr/ | Licence Ouverte 2.0 | 19/11/2026 | [modele-cible.md §9](modele-cible.md) |
-| GASPAR (DDRM) | Géorisques | https://www.georisques.gouv.fr/donnees/bases-de-donnees/base-gaspar | Licence Ouverte 2.0 | 19/11/2026 | [modele-cible.md §9](modele-cible.md) |
-| Casernes du SDMIS | Métropole de Lyon | https://data.grandlyon.com/ | Licence Ouverte | 19/11/2026 | [modele-cible.md §9](modele-cible.md) |
+| ADMIN EXPRESS COG 2026 | IGN | https://geoservices.ign.fr/adminexpress | Licence Ouverte 2.0 | 18/11/2026 | [entrepot-technique.md §2.1](entrepot-technique.md) |
+| Statistiques des services d'incendie et de secours | DGSCGC | publication annuelle du ministère de l'Intérieur | Licence Ouverte 2.0 | 19/11/2026 | [entrepot-technique.md §9](entrepot-technique.md) |
+| Données climatologiques quotidiennes (Rhône) | Météo-France | https://meteo.data.gouv.fr/ | Licence Ouverte 2.0 | 19/11/2026 | [entrepot-technique.md §9](entrepot-technique.md) |
+| GASPAR (DDRM) | Géorisques | https://www.georisques.gouv.fr/donnees/bases-de-donnees/base-gaspar | Licence Ouverte 2.0 | 19/11/2026 | [entrepot-technique.md §9](entrepot-technique.md) |
+| Casernes du SDMIS | Métropole de Lyon | https://data.grandlyon.com/ | Licence Ouverte | 19/11/2026 | [entrepot-technique.md §9](entrepot-technique.md) |
 | Chiffres 2026 de la presse locale | médias locaux | articles (URL dans la table) | faits seulement | 19/11/2026 | [inventaire.md](../sources/inventaire.md) |
 | SAFRAN (réanalyse quotidienne) | Météo-France, via l'API EDR GéoSAS | API | Licence Ouverte 2.0 | 20/11/2026 | `pipeline/sources_longues.py` |
 | FIRMS (MODIS, VIIRS) | NASA | https://firms.modaps.eosdis.nasa.gov/ | données ouvertes NASA | 20/11/2026 | `pipeline/sources_longues.py` |
