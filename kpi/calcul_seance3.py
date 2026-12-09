@@ -364,6 +364,102 @@ def effet_minimal_detectable(p: pd.DataFrame, reference: float) -> dict:
 # ----------------------------------------------------------------------------------------------
 # Figures
 # ----------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------
+# 4. Aide à la décision : ce que rapporte chaque jour, et ce que donne une enveloppe de jours
+# ----------------------------------------------------------------------------------------------
+ENVELOPPES = range(0, 91)   # jours de niveau 2 (hors niveau 3) qu'un département s'autorise par saison
+
+
+def jours_et_feux(d: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Jours de saison 2006-2026 (un point par département, niveau reconstitué) et feux ≥ 1 ha 2006-2025."""
+    seuils = d["ref_ifm_seuils"].set_index("code_departement")
+    ifm = d["fct_ifm_jour"]
+    ifm = ifm[ifm.point.str.startswith("dep_")].copy()
+    ifm["date"] = pd.to_datetime(ifm["date"])
+    ifm["annee"] = ifm.date.dt.year
+    ifm["n2"] = ifm.ifm >= ifm.code_departement.map(seuils.seuil_ifm_niveau2)
+    ifm["n3"] = ifm.ifm >= ifm.code_departement.map(seuils.seuil_ifm_niveau3.fillna(np.inf))
+    jours = ifm[dans_saison(ifm.date) & ifm.annee.between(2006, 2026)].sort_values(["code_departement", "date"])
+    feux = d["fct_feux"].copy()
+    feux["date"] = pd.to_datetime(feux.date_alerte)
+    feux = feux[feux.code_departement.isin(seuils.index) & feux.annee.isin(ANNEES) & dans_saison(feux.date)
+                & (feux.surface_ha >= SEUIL_FEU_HA)]
+    return jours[["code_departement", "annee", "date", "n2", "n3"]], feux[["code_departement", "annee", "date"]]
+
+
+def rendement_par_niveau(jours: pd.DataFrame, feux: pd.DataFrame) -> pd.DataFrame:
+    """Feux ≥ 1 ha par jour selon le niveau du jour : c'est le prix, en jours, d'un feu de plus couvert."""
+    j = jours[jours.annee.isin(ANNEES)].copy()
+    j["bande"] = np.where(j.n3, "niveau 3", np.where(j.n2, "niveau 2 seul", "niveau 1"))
+    f = feux.merge(j[["code_departement", "date", "bande"]], on=["code_departement", "date"], how="left")
+    lignes = []
+    for perim, deps in (("region", None), ("rhone", ["69"])):
+        jj = j if deps is None else j[j.code_departement.isin(deps)]
+        ff = f if deps is None else f[f.code_departement.isin(deps)]
+        for b in ("niveau 1", "niveau 2 seul", "niveau 3"):
+            nj, nf = int((jj.bande == b).sum()), int((ff.bande == b).sum())
+            lignes.append({"perimetre": perim, "bande": b, "jours": nj, "feux": nf,
+                           "feux_pour_100_jours": 100 * nf / nj if nj else np.nan,
+                           "jours_par_feu": nj / nf if nf else np.nan})
+    return pd.DataFrame(lignes)
+
+
+def enveloppe(jours: pd.DataFrame, feux: pd.DataFrame) -> pd.DataFrame:
+    """Règle réaliste (sans connaître la suite de la saison) : on renforce tous les jours de niveau 3, et les jours
+    de niveau 2 dans l'ordre où ils arrivent, jusqu'à épuisement de l'enveloppe N. Pour chaque N : couverture,
+    jours mobilisés par saison, part des saisons où l'enveloppe est épuisée."""
+    j = jours[jours.annee.isin(ANNEES)].copy()
+    j["rang2"] = (j.n2 & ~j.n3).groupby([j.code_departement, j.annee]).cumsum()
+    j = j.merge(feux.groupby(["code_departement", "date"]).size().rename("nf").reset_index(),
+                on=["code_departement", "date"], how="left").fillna({"nf": 0})
+    total2 = (j.n2 & ~j.n3).groupby([j.code_departement, j.annee]).sum()
+    lignes = []
+    for perim, deps in (("region", None), ("rhone", ["69"])):
+        jj = j if deps is None else j[j.code_departement.isin(deps)]
+        t2 = total2 if deps is None else total2[total2.index.get_level_values(0).isin(deps)]
+        ftot = jj.nf.sum()
+        for n in ENVELOPPES:
+            mob = jj.n3 | (jj.n2 & ~jj.n3 & (jj.rang2 <= n))
+            par_saison = mob.groupby([jj.code_departement, jj.annee]).sum()
+            lignes.append({"perimetre": perim, "enveloppe": n, "feux_couverts": int(jj.nf[mob].sum()),
+                           "feux_saison": int(ftot), "couverture": jj.nf[mob].sum() / ftot,
+                           "jours_moyens": par_saison.mean(), "jours_p90": par_saison.quantile(.9),
+                           "jours_max": int(par_saison.max()), "part_saisons_epuisees": float((t2 > n).mean())})
+    return pd.DataFrame(lignes)
+
+
+def repere_jours_rhone(jours: pd.DataFrame) -> dict:
+    """Jours de niveau ≥ 2 (reconstitués) par saison dans le Rhône : médiane, été chaud, maximum, 2026."""
+    r = jours[jours.code_departement == "69"].groupby("annee").n2.sum()
+    h = r.loc[2006:2025]
+    return {"mediane_2006_2025": float(h.median()), "p75": float(h.quantile(.75)), "p90": float(h.quantile(.9)),
+            "max_2006_2025": int(h.max()), "saison_2026": int(r.get(2026, np.nan)),
+            "saisons_sup_20_jours": int((h > 20).sum())}
+
+
+def fig_enveloppe(env: pd.DataFrame, rep: dict):
+    style()
+    fig, ax = plt.subplots(figsize=(8.6, 4.2))
+    for perim, coul, lib in (("region", COULEUR["serie"], "Auvergne-Rhône-Alpes (632 feux)"),
+                             ("rhone", COULEUR["accent"], "Rhône (40 feux)")):
+        e = env[env.perimetre == perim]
+        ax.plot(e.enveloppe, 100 * e.couverture, color=coul, lw=2, label=lib)
+    for x, lib in ((rep["mediane_2006_2025"], "Rhône : été médian"), (rep["max_2006_2025"], "Rhône : maximum 2006-2025")):
+        ax.axvline(x, color=COULEUR["gris"], lw=.8, ls="--")
+        ax.text(x + 1, 4, lib, color=COULEUR["gris"], fontsize=8)
+    ax.set_xlabel("enveloppe : jours de niveau 2 autorisés par saison, en plus des jours de niveau 3")
+    ax.set_ylabel("feux ≥ 1 ha couverts, en %")
+    ax.set_ylim(0, 100); ax.set_xlim(0, 90)
+    ax.legend(frameon=False, loc="lower right")
+    ax.set_title("Ce que chaque enveloppe de jours de niveau 2 aurait couvert, saisons 2006-2025",
+                 loc="left", fontsize=10.5, color=COULEUR["texte"])
+    fig.text(0.01, 0.01, "Saisons 2006-2025, niveau reconstitué ; niveau 3 toujours renforcé, niveau 2 dans l'ordre d'arrivée.",
+             fontsize=7.5, color=COULEUR["gris"])
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(SORTIE / "s3_enveloppe.png", dpi=150)
+    plt.close(fig)
+
+
 def style():
     plt.rcParams.update({"figure.facecolor": COULEUR["fond"], "axes.facecolor": COULEUR["fond"],
                          "savefig.facecolor": COULEUR["fond"], "axes.edgecolor": "#3A465B",
@@ -590,8 +686,16 @@ def principal():
     if len(pl):
         fig_placebo(pl, refY)
 
+    # aide à la décision : rendement par niveau, enveloppe de jours
+    jj, ff = jours_et_feux(d)
+    rpn = rendement_par_niveau(jj, ff); rpn.to_csv(SORTIE / "s3_rendement_par_niveau.csv", index=False)
+    env = enveloppe(jj, ff); env.to_csv(SORTIE / "s3_enveloppe.csv", index=False)
+    rep = repere_jours_rhone(jj)
+    fig_enveloppe(env, rep)
+
     resume = {"retenus": retenus, "groupe_comparaison": groupe, "j2_rhone_2026": j26,
-              "j2_rhone_historique": [int(hist.min()), int(hist.max())]}
+              "j2_rhone_historique": [int(hist.min()), int(hist.max())],
+              "reperes_jours_rhone": rep}
     (SORTIE / "s3_resume.json").write_text(json.dumps(resume, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(resume, ensure_ascii=False, indent=2))
 

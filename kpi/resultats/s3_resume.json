@@ -15,5 +15,13 @@
   "j2_rhone_historique": [
     0,
     38
-  ]
+  ],
+  "reperes_jours_rhone": {
+    "mediane_2006_2025": 9.5,
+    "p75": 23.25,
+    "p90": 37.1,
+    "max_2006_2025": 38,
+    "saison_2026": 84,
+    "saisons_sup_20_jours": 6
+  }
 }

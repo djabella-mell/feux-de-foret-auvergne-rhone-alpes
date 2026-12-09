@@ -225,6 +225,32 @@ On fait varier la taille retenue pour un feu significatif. Région, 20 étés re
 2. Chaque valeur de C est publiée avec son effectif. Sous 10 feux, elle est notée « non concluante ».
 3. Un indicateur de contrôle produit par un tiers accompagne C : détections satellitaires NASA FIRMS (déjà dans l'entrepôt) et alertes reçues au CODIS. Si C monte pendant que le rapport entre détections et interventions baisse, on suspecte la mesure.
 
+## 8. Aide à la décision : prix d'un feu couvert et enveloppe de jours
+
+Ajout du 09/12/2026. Les fiches mesurent le seuil ; cette section traduit les mêmes données en options budgétaires. Calcul : `kpi/calcul_seance3.py`, § 4. Tables : `s3_rendement_par_niveau.csv`, `s3_enveloppe.csv`. Figure : `s3_enveloppe.png`.
+
+**Prix d'un feu couvert** (feux ≥ 1 ha de saison, 2006-2025, niveau reconstitué) :
+
+| Jour de niveau… | Région : jours | Région : feux | Jours par feu | Rhône : jours par feu |
+|---|---|---|---|---|
+| 1 | 23 801 | 186 | 128 | 141 (15 feux) |
+| 2 seul | 4 490 | 336 | 13 | 11 (24 feux) |
+| 3 | 509 | 110 | 5 | 15 (1 feu) |
+
+**Enveloppe** : niveau 3 toujours renforcé, jours de niveau 2 dans l'ordre d'arrivée jusqu'à N par saison et par département.
+
+| N | 0 | 10 | 20 | 30 | 38 | 60 | sans plafond |
+|---|---|---|---|---|---|---|---|
+| Couverture, région | 17,4 % | 30,2 % | 42,1 % | 52,1 % | 57,4 % | 69,0 % | 70,6 % |
+| Feux couverts, Rhône (sur 40) | 1 | 12 | 22 | 23 | 25 | 25 | 25 |
+| Saisons épuisées, Rhône | 90 % | 45 % | 30 % | 15 % | 0 % | 0 % | 0 % |
+
+Jours de niveau ≥ 2 par saison dans le Rhône : médiane 9,5, 9 étés sur 10 sous 37, maximum 38 (2006-2025) ; 84 en 2026 (reconstitué ; 83 au bulletin). Limite : 35 des 40 feux du Rhône datent de 2015.
+
+![Enveloppe](resultats/s3_enveloppe.png)
+
+---
+
 ## 7. Ce qui reste à confirmer
 
 | Élément | Qui | Effet sur ce fichier |
