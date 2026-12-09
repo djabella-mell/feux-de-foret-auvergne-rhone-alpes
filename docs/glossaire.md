@@ -42,4 +42,6 @@ Ce glossaire fixe le sens de chaque mot **dans ce projet**. Pour chaque terme, o
 | **Groupe de comparaison** | Territoires non concernés par l'action mais comparables (météo, risque, couvert, histoire des feux, manière de déclarer). Choisi avant de regarder les résultats. | `kpi/03_attribution.md` ; journal D-14. |
 | **Différence de différences** | Variation du territoire traité moins variation des territoires comparables. | `kpi/03_attribution.md`. |
 | **Placebo** | La même comparaison rejouée sur le passé, quand aucune action n'avait eu lieu. Sa dispersion donne le bruit de l'attribution. | `kpi/03_attribution.md`, § 5. |
-| **Jour renforcé (jour traité)** | Jour où le dispositif renforcé a été effectivement déclenché. Sa trace doit être tenue par le SDMIS (demande M-7). | `kpi/03_attribution.md`. |
+| **Jour renforcé (jour traité)** | Jour où le dispositif renforcé a été effectivement déclenché. Sa trace doit être tenue par le SDMIS (demande M-13). | `kpi/03_attribution.md`. |
+| **Enveloppe de jours** | Nombre de jours de renfort au niveau 2 que la direction accepte de financer par saison, fixé avant la saison. Les jours de niveau 3 restent toujours renforcés ; les jours de niveau 2 sont consommés dans l'ordre d'arrivée. | `docs/note_decision.md` ; journal D-21, D-22. |
+| **Prix d'un feu couvert** | Nombre de jours de renfort d'un niveau donné pour un feu ≥ 1 ha couvert (jours ÷ feux). 128 jours au niveau 1, 13 au niveau 2, 5 au niveau 3 (région, 2006-2025). | `kpi/02_fiches_indicateurs.md`, § 8. |

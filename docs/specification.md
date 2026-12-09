@@ -1,6 +1,6 @@
 # Spécification du projet « Saison feux 2027 »
 
-Groupe G12 · MD5 HETIC · v1 du 07/12/2026
+Groupe G12 · MD5 HETIC · v2 du 09/12/2026 (v1 du 07/12/2026)
 
 ## 1. Décision à éclairer
 
@@ -13,6 +13,12 @@ Groupe G12 · MD5 HETIC · v1 du 07/12/2026
 
 Faire passer la part des feux de plus d'1 ha de la saison survenus un jour renforcé de 17 % (renfort réservé au niveau 3) à au moins 70 % (renfort dès le niveau 2), lue sur trois saisons cumulées, avec une enveloppe de jours dimensionnée sur la distribution des étés. Détail et test contre le bruit : `kpi/02_fiches_indicateurs.md`, § 1.
 
+C'est un **objectif de conception de la règle**, pas un objectif de performance des équipes : la couverture découle du seuil choisi et de la météo de l'été. Dans le Rhône seul, le point de départ au seuil 3 est de 1 feu sur 40 (2006-2025), dont 35 en 2015 ; le chiffre régional reste la référence.
+
+## 2 bis. Recommandation
+
+Déclencher dès le **niveau 2** à J+1, dans une **enveloppe de jours de niveau 2 votée avant la saison** (proposition : 38 jours, le maximum observé de 2006 à 2025), avec réexamen obligatoire au-delà de 38 jours de renfort cumulés. Options comparées, prix d'un feu couvert (13 jours au niveau 2, 128 au niveau 1), rendement de chaque enveloppe et questions au SDMIS : `docs/note_decision.md`. Simulation interactive : page « 0 · La décision » du tableau de bord. Le coût reste exprimé en jours tant que le coût d'une journée (M-5) n'est pas connu.
+
 ## 3. Indicateurs
 
 Chaque ligne renvoie à la fiche. Saison : du 4 juin au 1er octobre. Feu significatif : au moins 1 ha (journal, D-08).
@@ -23,7 +29,7 @@ Chaque ligne renvoie à la fiche. Saison : du 4 juin au 1er octobre. Feu signifi
 | **C(s)** Couverture | pilotage | C(s) = F(s) ÷ F saison | 68,6 % au seuil 2 (région) ; cible ≥ 70 % sur trois saisons | jusqu'à 29 points (étés de 10 feux ou plus) | sous 40 % (vigilance sous 53 %) | § 4.2 |
 | **J(s)** Jours de renforcement | pilotage | nombre de jours cibles où `niveau_j1` ≥ s | Rhône, seuil 2 : 13 jours (médiane des 5 étés précédents) | jusqu'à 35 jours | plus de 38 jours dans la saison | § 4.1 |
 | **P(s)** Précision | pilotage (dérivé) | jours renforcés avec au moins un feu ≥ 1 ha ÷ J(s) | 7,1 % au seuil 2 (bulletins 2024-2025) | non estimable sur 20 étés | à fixer en 2027 | § 5 |
-| Part des feux hors fenêtre | contexte | feux ≥ 1 ha hors saison ÷ feux ≥ 1 ha | 59 % (région) | jusqu'à 54 points | aucun (suivi) | § 5 |
+| Part des feux hors fenêtre | contexte | feux ≥ 1 ha hors saison ÷ feux ≥ 1 ha | 59 % (région, médiane annuelle) ; 56 % sur 20 saisons cumulées | jusqu'à 54 points | aucun (suivi) | § 5 |
 | Feux ≥ 1 ha pour 100 000 ha boisés | contexte | feux de saison ÷ hectares boisés × 100 000 | 0,74 (région) ; non estimable dans le Rhône | écart-type de 1,1 | aucun (suivi) | § 5 |
 
 ## 4. Attribution
