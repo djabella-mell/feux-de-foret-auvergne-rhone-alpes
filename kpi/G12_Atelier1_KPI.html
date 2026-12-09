@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>G12 · Atelier 1 KPIs · Seuil de déclenchement du dispositif renforcé</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1d1d1d; }
+  h1 { font-size: 17pt; margin: 0 0 4px; color: #8e1b0e; }
+  h2 { font-size: 12.5pt; margin: 18px 0 6px; padding: 4px 8px; background: #8e1b0e; color: #fff; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; color: #8e1b0e; break-after: avoid; }
+  .fiche, .fais { break-inside: avoid; }
+  p { margin: 4px 0 6px; }
+  .meta { color: #555; font-size: 9pt; margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #c9c9c9; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #f3e5e3; font-weight: bold; }
+  td.n { text-align: right; white-space: nowrap; }
+  th.n { text-align: right; }
+  .question { border-left: 4px solid #8e1b0e; background: #fbf3f2; padding: 7px 10px; font-size: 10.5pt; margin: 8px 0; }
+  .eq { font-family: "DejaVu Sans Mono", monospace; background: #f6f6f6; padding: 6px 9px; margin: 5px 0; font-size: 9pt; }
+  .barre { text-decoration: line-through; color: #888; }
+  .note { font-size: 8.6pt; color: #555; }
+  .fiche th { width: 24%; }
+  .fais { background: #eef5ee; border: 1px solid #b9d6b9; padding: 5px 8px; font-size: 8.8pt; margin: 2px 0 12px; }
+  .arbre { margin: 8px 0; break-inside: avoid; }
+  .niv { display: flex; gap: 6px; justify-content: center; margin: 4px 0; }
+  .box { border: 1.5px solid #8e1b0e; padding: 5px 6px; font-size: 8.4pt; flex: 1; background: #fff; }
+  .box.top { flex: 0 0 70%; background: #fbf3f2; text-align: center; }
+  .box.ctx { border-style: dashed; border-color: #777; color: #444; }
+  .fl { text-align: center; color: #8e1b0e; font-size: 10pt; margin: 0; }
+  .page { break-before: page; }
+  img { width: 82%; display: block; margin: 6px auto; }
+  ul { margin: 3px 0 6px 18px; padding: 0; }
+  li { margin: 1px 0; }
+</style>
+</head>
+<body>
+
+<h1>Atelier 1 · De la décision au premier chiffre</h1>
+<p class="meta"><b>Groupe 12</b> · Rayan IOUSSAIDENE, Melissa DJABELLA, Lynda LAZRI, Yakoub KEBAILI · MD5 HETIC · 19/11/2026 · Territoire : Rhône et Métropole de Lyon (SDMIS 69), calibré sur Auvergne-Rhône-Alpes<br>
+Calcul reproductible : <code>G12_Atelier1_calcul.ipynb</code> (sources d'origine dans <code>data/bronze/</code> du dépôt du groupe).</p>
+
+<h2>A · Cadrer la décision</h2>
+<table>
+<tr><th style="width:16%">Composante</th><th>Notre cas</th></tr>
+<tr><td>Décideur</td><td>Le directeur départemental du SDMIS 69 (Service départemental-métropolitain d'incendie et de secours du Rhône et de la Métropole de Lyon), commanditaire de la commande « Saison feux 2027 ».</td></tr>
+<tr><td>Décision</td><td>Fixer le niveau de la Météo des forêts (prévision J+1, publiée la veille vers 16 h 50) à partir duquel le dispositif renforcé « feux de forêt » est déclenché pour la journée : patrouilles, guet, prépositionnement de groupes d'intervention.</td></tr>
+<tr><td>Options</td><td><b>Seuil 2</b> (danger modéré et plus) · <b>Seuil 3</b> (élevé et plus) · <b>Seuil 4</b> (très élevé seulement).</td></tr>
+<tr><td>Périmètre</td><td>Département 69 : 266 communes (208 dans le Rhône, 58 dans la Métropole), 86 060 ha de forêt (26 % du territoire, BD Forêt V2). La règle est calibrée sur les 12 départements d'Auvergne-Rhône-Alpes, faute d'assez de feux dans le seul Rhône (3 feux de plus d'1 ha en 2024-2025).</td></tr>
+<tr><td>Horizon</td><td>Réponse à la direction le 11/12/2026 ; règle arrêtée avant l'ouverture de la saison 2027 (premiers bulletins fin mai) ; bilan en octobre 2027, puis sur trois saisons.</td></tr>
+</table>
+<div class="question"><b>Question de décision.</b> À partir de quel niveau J+1 de la Météo des forêts (2, 3 ou 4) la direction du SDMIS 69 doit-elle déclencher le dispositif renforcé pendant la saison 2027, pour couvrir le plus de feux significatifs avec le nombre de jours de renforcement que son budget permet ?</div>
+<p><b>Objectif du défi servi : outiller les pompiers.</b> La question transforme un produit public (la Météo des forêts) en règle opérationnelle de déclenchement pour un service d'incendie, chiffrée en jours mobilisés et en feux couverts.</p>
+
+<h2>B · Inventorier et trier</h2>
+<p class="note">Maillon : moyens, réalisations, résultats, impacts. Test : « si la valeur double, qui fait quoi différemment ? ». Les indicateurs barrés échouent au test.</p>
+<table>
+<tr><th>#</th><th>Indicateur candidat</th><th>Maillon</th><th>Amont / aval</th><th>Levier / contexte</th><th>Test du doublement</th><th>Critère RACER le plus fragile</th></tr>
+<tr><td>1</td><td class="barre">Nombre de feux par an dans le 69</td><td>Impact</td><td>Aval</td><td>Contexte</td><td>Échoue : dépend de la météo et de la déclaration ; ne dit rien du seuil.</td><td>—</td></tr>
+<tr><td>2</td><td class="barre">Surface brûlée par an dans le 69</td><td>Impact</td><td>Aval</td><td>Contexte</td><td>Échoue : 41 des 62 feux du Rhône en 2006-2025 datent de 2015 ; une année ne guide pas le seuil.</td><td>—</td></tr>
+<tr><td>3</td><td class="barre">Surface moyenne par feu</td><td>Résultat</td><td>Aval</td><td>Contexte</td><td>Échoue : tirée par un seul grand feu ; personne ne change de seuil pour elle.</td><td>—</td></tr>
+<tr><td>4</td><td class="barre">Niveau J+1 moyen de la saison</td><td>Contexte</td><td>Amont</td><td>Contexte</td><td>Échoue : un niveau ordinal ne se moyenne pas ; aucune action n'en découle.</td><td>—</td></tr>
+<tr><td>5</td><td>Jours de renforcement J(s) par saison</td><td>Moyens</td><td>Amont</td><td>Levier (le seuil)</td><td>Passe : s'il double, la direction relève le seuil ou ajuste l'enveloppe.</td><td><b>Accepted</b> : un jour n'a pas de coût publié (manque M-5).</td></tr>
+<tr><td>6</td><td>Couverture C(s) : part des feux ≥ 1 ha de la saison survenus un jour renforcé</td><td>Résultat</td><td>Aval</td><td>Levier</td><td>Passe : si elle chute de moitié, on abaisse le seuil.</td><td><b>Robust</b> : petits effectifs dans le 69.</td></tr>
+<tr><td>7</td><td>Rendement R(s) : feux ≥ 1 ha par jour de renforcement</td><td>Résultat</td><td>Aval</td><td>Levier</td><td>Passe : arbitre couverture et coût.</td><td><b>Robust</b> : sensible à la définition du feu significatif (partie E).</td></tr>
+<tr><td>8</td><td>Précision P(s) : part des jours renforcés avec au moins un feu ≥ 1 ha</td><td>Réalisation</td><td>Aval</td><td>Levier</td><td>Passe : si elle chute, les équipes se lassent de renforts « inutiles ».</td><td><b>Accepted</b> : un jour sans feu n'est pas un échec (le renfort a pu en éviter).</td></tr>
+<tr><td>9</td><td>Part des feux ≥ 1 ha survenus hors saison du bulletin</td><td>Contexte</td><td>Amont</td><td>Contexte</td><td>Passe : si elle double, il faut une règle hors saison (pas de bulletin).</td><td><b>Easy</b> : suppose de connaître la saison exacte de diffusion.</td></tr>
+<tr><td>10</td><td>Feux ≥ 1 ha pour 100 000 ha boisés et par an</td><td>Impact</td><td>Aval</td><td>Contexte</td><td>Passe : dit si le Rhône peut reprendre une règle calibrée sur la région.</td><td><b>Credible</b> : BD Forêt de 2010 pour le Rhône (millésimes 2007-2014).</td></tr>
+</table>
+
+<h2>C · GQM et arbre de KPIs</h2>
+<p><b>Objectif du décideur :</b> déclencher le dispositif renforcé les jours où il protège le plus, sans dépasser l'enveloppe de jours de renforcement 2027.</p>
+<table>
+<tr><th style="width:44%">Question GQM</th><th>Indicateurs rattachés (n° de la partie B)</th></tr>
+<tr><td><b>Q1.</b> Quelle part des feux significatifs le dispositif couvrirait-il, selon le seuil ?</td><td>6 Couverture C(s) · 9 Part des feux hors saison du bulletin</td></tr>
+<tr><td><b>Q2.</b> Combien de jours de renforcement chaque seuil coûte-t-il, et combien sont « actifs » ?</td><td>5 Jours de renforcement J(s) · 8 Précision P(s)</td></tr>
+<tr><td><b>Q3.</b> Combien de feux significatifs un jour de renforcement couvre-t-il, et la règle régionale vaut-elle pour le Rhône ?</td><td>7 Rendement R(s) · 10 Densité de feux par ha boisé</td></tr>
+</table>
+<p class="note">Les indicateurs 1 à 4 ne se rattachent à aucune question : ils sont supprimés. Q2 révèle un manque : le coût en euros d'un jour de renforcement n'est pas publié (demande M-5 au SDMIS).</p>
+
+<div class="arbre">
+  <div class="niv"><div class="box top"><b>KPI de décision · Rendement R(s)</b> = feux ≥ 1 ha couverts par jour de renforcement au seuil s<br>R(s) = P(s) × M(s) · dit combien chaque jour mobilisé « rapporte » pour chaque option</div></div>
+  <p class="fl">▼</p>
+  <div class="niv">
+    <div class="box"><b>Jours de renforcement J(s)</b><br>Coût de l'option. Levier : le seuil.</div>
+    <div class="box"><b>Couverture C(s)</b><br>Part des feux ≥ 1 ha de la saison couverts. Levier : le seuil.</div>
+    <div class="box"><b>Précision P(s)</b><br>Part des jours renforcés avec ≥ 1 feu ≥ 1 ha. Levier : le seuil.</div>
+    <div class="box ctx"><b>Contexte</b> · jours de danger ≥ 3 (météo) ; part des feux hors saison du bulletin ; feux pour 100 000 ha boisés. Suivis, pas pilotés.</div>
+  </div>
+  <p class="fl">▼</p>
+  <div class="niv">
+    <div class="box">Opérationnels · <b>coût</b> : moyens engagés par jour renforcé ; coût d'une journée (SDMIS, à obtenir)</div>
+    <div class="box">Opérationnels · <b>couverture</b> : feux 2026 du fichier SDMIS ; part des surfaces « mesurées » plutôt qu'« estimées »</div>
+    <div class="box">Opérationnels · <b>déclenchement</b> : délai entre la réception du bulletin et l'activation ; bulletins manquants</div>
+  </div>
+</div>
+
+<p><b>Relations écrites en équations</b> (F(s) : feux ≥ 1 ha survenus un jour de niveau J+1 ≥ s ; F<sub>saison</sub> : feux ≥ 1 ha survenus un jour avec bulletin ; J<sub>actifs</sub>(s) : jours renforcés avec au moins un tel feu) :</p>
+<div class="eq">R(s) = F(s) / J(s) = [J<sub>actifs</sub>(s) / J(s)] × [F(s) / J<sub>actifs</sub>(s)] = P(s) × M(s) &nbsp;&nbsp;→ exacte (M : feux par jour actif)<br>
+C(s) = F(s) / F<sub>saison</sub> = J(s) × R(s) / F<sub>saison</sub> &nbsp;&nbsp;→ exacte<br>
+Coût de l'option (€) ≈ J(s) × coût moyen d'une journée de renforcement &nbsp;&nbsp;→ approchée (le coût varie selon les moyens engagés)</div>
+<p>La première relation est vérifiée dans le notebook (assertion) pour chaque seuil. Elle sépare ce que le seuil contrôle (P : choisir des jours où un feu survient) de ce qu'il subit (M : combien de feux ces jours-là).</p>
+<table>
+<tr><th style="width:16%">Option</th><th>Branche de l'arbre sur laquelle elle agit</th></tr>
+<tr><td>Seuil 2</td><td>Fait monter J(s) et C(s), fait baisser P(s). Dans le Rhône : 10, 29 puis 83 jours de renforcement en 2024, 2025 et 2026.</td></tr>
+<tr><td>Seuil 3</td><td>Fait baisser J(s) (0, 4 puis 11 jours dans le Rhône) et C(s) ; P(s) monte.</td></tr>
+<tr><td>Seuil 4</td><td>J(s) = 0 : aucun jour de niveau 4 dans le Rhône en trois saisons. Cette option revient à ne jamais déclencher (C = 0).</td></tr>
+</table>
+
+<h2>D · Trois fiches KPI et leur faisabilité</h2>
+<p class="note">Champs 11 (cible) et 12 (seuil d'action) traités en décembre. Valeurs actuelles calculées dans le notebook (section 3).</p>
+
+<h3>Fiche 1 · KPI de décision · Rendement du déclenchement R(s)</h3>
+<table class="fiche">
+<tr><th>1 Nom</th><td>Rendement du déclenchement R(s)</td></tr>
+<tr><th>2 Question servie</th><td>Q3 (et arbitre Q1 contre Q2)</td></tr>
+<tr><th>3 Définition</th><td>Nombre de feux de plus d'1 ha qu'un jour de renforcement couvre en moyenne, si l'on déclenche à partir du niveau s.</td></tr>
+<tr><th>4 Formule</th><td>R(s) = F(s) ÷ J(s). F(s) : feux BDIFF de surface parcourue ≥ 10 000 m² dont la date de première alerte est un jour où le niveau J+1 du département (bulletin émis la veille) est ≥ s. J(s) : nombre de couples département × jour de saison où ce niveau est ≥ s. Jointure sur (département, date). Feux sans bulletin exclus des deux termes et publiés à part. Doublons BDIFF (Année, Numéro) retirés.</td></tr>
+<tr><th>5 Unité</th><td>Feux ≥ 1 ha par jour de renforcement (jour-département)</td></tr>
+<tr><th>6 Sources</th><td>
+<b>BDIFF</b>, Base de données sur les incendies de forêt en France, ministère de l'Agriculture (MASA) avec l'IGN, <code>https://bdiff.agriculture.gouv.fr/incendies</code>, export CSV par région du 01/01/2006 au 31/12/2025 extrait le 18/11/2026 ; champs <code>Année</code>, <code>Numéro</code>, <code>Département</code>, <code>Date de première alerte</code>, <code>Surface parcourue (m2)</code>.<br>
+<b>Archives de la Météo des forêts MdF</b>, Météo-France, <code>https://www.data.gouv.fr/datasets/692f01d38fef6c5815d9262a/</code>, fichiers <code>mdf_2024.csv.gz</code> à <code>mdf_2026.csv.gz</code> ; champs <code>date</code> (émission), <code>num_dep</code>, <code>niveau_j1</code>.<br>
+<b>COG 2026</b>, Insee, <code>https://www.insee.fr/fr/information/8740222</code>, <code>v_departement_2026.csv</code> ; champs <code>DEP</code>, <code>REG</code>.</td></tr>
+<tr><th>7 Maille spatiale</th><td>Département × jour ; agrégé sur Auvergne-Rhône-Alpes (calibrage) et calculé aussi pour le 69</td></tr>
+<tr><th>8 Période, fréquence</th><td>Saison du bulletin (fin mai à début octobre) ; mise à jour annuelle à la publication de la BDIFF N-1, revue en octobre</td></tr>
+<tr><th>9 Type</th><td>Résultat · aval · levier (le seuil)</td></tr>
+<tr><th>10 Propriétaire</th><td>Directeur départemental du SDMIS 69</td></tr>
+<tr><th>Valeur actuelle</th><td>Région, 2024-2025 : <b>R(2) = 0,075</b> (38 feux pour 510 jours) · <b>R(3) = 0,098</b> (5 feux pour 51 jours) · R(4) = 0 (1 jour, aucun feu). Rhône : R(2) = 0,051 (2 feux pour 39 jours), R(3) = 0 (4 jours).</td></tr>
+<tr><th>13 Limites</th><td>Deux saisons seulement (archive MdF depuis 2024). Petits effectifs : 5 feux au seuil 3. Le classement R(3) &gt; R(2) ne résiste pas à tous les tests (partie E). « 1 ha » est la définition provisoire du feu significatif, à confirmer par le SDMIS. Un feu un jour renforcé n'est pas un feu « évité » : le KPI mesure l'adéquation du déclenchement, pas l'efficacité des moyens.</td></tr>
+</table>
+<div class="fais"><b>Faisabilité (données ouvertes le 18-19/11).</b> Années communes aux deux sources : 2024 et 2025 (MdF 2024-2026, BDIFF jusqu'en 2025). Maille : département × jour ; la Météo des forêts ne descend pas sous le département. Complétude : niveau J+1 renseigné à 100 % (35 616 bulletins, 96 départements chaque jour) ; date d'alerte et surface renseignées à 100 % des 52 810 feux. 42 % des feux ≥ 1 ha de la région (34 sur 81) n'ont pas de bulletin : ils sont hors saison.</div>
+
+<h3>Fiche 2 · KPI de pilotage · Couverture C(s)</h3>
+<table class="fiche">
+<tr><th>1 Nom</th><td>Couverture des feux significatifs C(s)</td></tr>
+<tr><th>2 Question servie</th><td>Q1</td></tr>
+<tr><th>3 Définition</th><td>Sur 100 feux de plus d'1 ha survenus pendant la saison du bulletin, combien seraient survenus un jour de renforcement si l'on déclenchait au niveau s.</td></tr>
+<tr><th>4 Formule</th><td>C(s) = F(s) ÷ F<sub>saison</sub>, avec F<sub>saison</sub> = feux ≥ 10 000 m² dont la date d'alerte a un niveau J+1 publié. Mêmes filtres que la fiche 1. Le nombre de feux ≥ 1 ha hors saison est publié à côté.</td></tr>
+<tr><th>5 Unité</th><td>%</td></tr>
+<tr><th>6 Sources</th><td>Identiques à la fiche 1 (BDIFF, Météo des forêts, COG 2026), mêmes champs</td></tr>
+<tr><th>7 Maille</th><td>Département × jour, agrégé région et 69</td></tr>
+<tr><th>8 Période, fréquence</th><td>Saison ; annuelle, revue en octobre</td></tr>
+<tr><th>9 Type</th><td>Résultat · aval · levier (le seuil)</td></tr>
+<tr><th>10 Propriétaire</th><td>Chef du groupement Opérations (CODIS) du SDMIS 69</td></tr>
+<tr><th>Valeur actuelle</th><td>Région, 2024-2025 : <b>C(2) = 80,9 %</b> (38 sur 47) · <b>C(3) = 10,6 %</b> (5 sur 47) · C(4) = 0 %. Rhône : C(2) = 2 feux sur 3.</td></tr>
+<tr><th>13 Limites</th><td>Ne dit rien des feux hors saison (42 % des feux ≥ 1 ha de la région). La sous-déclaration des petits feux, inégale selon les départements, pèse sur F<sub>saison</sub>. Sur un an et dans le Rhône, la valeur peut sauter de 0 à 100 % avec un seul feu : toujours publier les effectifs.</td></tr>
+</table>
+<div class="fais"><b>Faisabilité.</b> Comme la fiche 1 : 2024-2025, département × jour, champs utiles renseignés à 100 %. Proxy déclaré : « feu ≥ 1 ha » remplace « feu qui justifie le dispositif renforcé », que la commande ne définit pas. Biais attendu : un feu de 0,8 ha qui a mobilisé des moyens importants est ignoré.</div>
+
+<h3>Fiche 3 · KPI de pilotage · Jours de renforcement J(s)</h3>
+<table class="fiche">
+<tr><th>1 Nom</th><td>Jours de renforcement par saison J(s)</td></tr>
+<tr><th>2 Question servie</th><td>Q2</td></tr>
+<tr><th>3 Définition</th><td>Nombre de jours de la saison où le dispositif serait déclenché dans le 69 si l'on retenait le seuil s.</td></tr>
+<tr><th>4 Formule</th><td>J<sub>69</sub>(s) = nombre de jours cibles (date d'émission + 1) où <code>niveau_j1</code> ≥ s pour <code>num_dep</code> = 69. Pour la région : somme sur les 12 départements (jours-département).</td></tr>
+<tr><th>5 Unité</th><td>Jours par saison</td></tr>
+<tr><th>6 Sources</th><td><b>Archives de la Météo des forêts MdF</b>, Météo-France, <code>https://www.data.gouv.fr/datasets/692f01d38fef6c5815d9262a/</code>, <code>mdf_2024.csv.gz</code> à <code>mdf_2026.csv.gz</code> ; champs <code>date</code>, <code>num_dep</code>, <code>niveau_j1</code></td></tr>
+<tr><th>7 Maille</th><td>Département (69) × jour</td></tr>
+<tr><th>8 Période, fréquence</th><td>Saison ; suivi quotidien en saison, bilan en octobre</td></tr>
+<tr><th>9 Type</th><td>Moyens · amont · levier (le seuil), sous l'effet du contexte météo</td></tr>
+<tr><th>10 Propriétaire</th><td>Directeur départemental du SDMIS 69 (enveloppe budgétaire)</td></tr>
+<tr><th>Valeur actuelle</th><td>Rhône : <b>J(2) = 10, 29 puis 83 jours</b> en 2024, 2025, 2026 · <b>J(3) = 0, 4 puis 11 jours</b> · J(4) = 0 chaque année.</td></tr>
+<tr><th>13 Limites</th><td>Très dépendant de la météo : le coût de l'option « seuil 2 » a été multiplié par 8 entre 2024 et 2026. Proxy du coût réel : un jour de renforcement n'a pas le même coût selon les moyens engagés.</td></tr>
+</table>
+<div class="fais"><b>Faisabilité.</b> Années : 2024, 2025 et 2026 (trois saisons complètes). Maille : département × jour. Complétude : 100 %, 120 à 131 bulletins par saison, aucun jour manquant à l'intérieur d'une saison. Proxy déclaré : jours de renforcement à la place du coût en euros (non publié, demandé au SDMIS) ; biais : suppose un coût journalier constant.</div>
+
+<h2>E · Consolider, calculer et tester le KPI de décision</h2>
+<h3>1. Consolidation</h3>
+<table>
+<tr><th>Sources jointes</th><th>Clé de jointure</th><th>Maille retenue</th><th>Lignes perdues à la jointure</th></tr>
+<tr><td>BDIFF × Météo des forêts</td><td>(code département, date d'alerte) = (<code>num_dep</code> complété à 2 caractères, date d'émission + 1 jour)</td><td>Département × jour</td><td>0 ligne supprimée. Feux ≥ 1 ha sans bulletin, gardés à part : 34 sur 81 dans la région, 225 sur 759 en France (hors saison).</td></tr>
+<tr><td>BDIFF × COG 2026</td><td>Code département (et code commune via la table des mouvements dans l'entrepôt)</td><td>Département</td><td>0 dans la région (48 feux portant un code de commune fusionnée, tous rattachés) ; 12 feux en France (code « commune inconnue » 83999), gardés au département</td></tr>
+<tr><td>BD Forêt V2 × ADMIN EXPRESS COG 2026</td><td>Code département (IGN = Insee)</td><td>Département</td><td>0 sur 12 départements</td></tr>
+</table>
+<p class="note">Contrôles : 52 811 feux lus pour 52 811 annoncés dans les 18 fichiers ; 1 doublon retiré ; aucune multiplication de lignes à la jointure (assertion).</p>
+
+<h3>2-3. Le KPI sur cinq ans (2021-2025), Auvergne-Rhône-Alpes</h3>
+<p>La Météo des forêts n'est archivée que depuis 2024 : R(2) et R(3) ne se calculent que sur 2024-2025. Sur cinq ans, nous calculons l'option « renforcer toute la saison », R(1), avec un <b>proxy déclaré</b> pour 2021-2023 : la saison est approchée par la fenêtre des jours cibles de 2024-2025 (4 juin - 1er octobre, 120 jours).</p>
+<table>
+<tr><th>Année</th><th class="n">Valeur brute : feux ≥ 1 ha en saison</th><th class="n">Base : jours-département de saison</th><th class="n">Valeur normalisée : R(1) pour 100 jours</th><th class="n">Feux ≥ 1 ha hors saison</th><th>Base de la saison</th></tr>
+<tr><td>2021</td><td class="n">5</td><td class="n">1 440</td><td class="n">0,35</td><td class="n">81 %</td><td>proxy</td></tr>
+<tr><td>2022</td><td class="n">93</td><td class="n">1 440</td><td class="n">6,46</td><td class="n">34 %</td><td>proxy</td></tr>
+<tr><td>2023</td><td class="n">18</td><td class="n">1 440</td><td class="n">1,25</td><td class="n">51 %</td><td>proxy</td></tr>
+<tr><td>2024</td><td class="n">11</td><td class="n">1 440</td><td class="n">0,76</td><td class="n">62 %</td><td>bulletins réels</td></tr>
+<tr><td>2025</td><td class="n">36</td><td class="n">1 440</td><td class="n">2,50</td><td class="n">31 %</td><td>bulletins réels</td></tr>
+</table>
+<p><b>Moyenne</b> 2,26 feux pour 100 jours ; <b>médiane</b> 1,25. <b>2022 pèse 57 %</b> des feux ≥ 1 ha de saison des cinq années (93 sur 163) : la moyenne décrit une année qui n'a pas existé, et c'est la médiane qui sert la décision.</p>
+<p><b>Par seuil (2024-2025, région) :</b></p>
+<table>
+<tr><th>Option</th><th class="n">Jours J(s)</th><th class="n">Feux couverts F(s)</th><th class="n">Couverture C(s)</th><th class="n">Rendement R(s)</th><th class="n">Précision P(s)</th><th class="n">Jours par feu couvert</th></tr>
+<tr><td>Toute la saison (≥ 1)</td><td class="n">2 880</td><td class="n">47</td><td class="n">100 %</td><td class="n">0,016</td><td class="n">1,6 %</td><td class="n">61</td></tr>
+<tr><td><b>Seuil 2</b></td><td class="n">510</td><td class="n">38</td><td class="n">80,9 %</td><td class="n">0,075</td><td class="n">7,1 %</td><td class="n">13,4</td></tr>
+<tr><td><b>Seuil 3</b></td><td class="n">51</td><td class="n">5</td><td class="n">10,6 %</td><td class="n">0,098</td><td class="n">9,8 %</td><td class="n">10,2</td></tr>
+<tr><td><b>Seuil 4</b></td><td class="n">1</td><td class="n">0</td><td class="n">0 %</td><td class="n">0</td><td class="n">0 %</td><td class="n">—</td></tr>
+</table>
+<img src="resultats/couverture_seuils.png" alt="Couverture, jours de renforcement et rendement par seuil">
+
+<h3>4. Test de sensibilité</h3>
+<table>
+<tr><th>Choix testé</th><th class="n">C(2)</th><th class="n">C(3)</th><th class="n">J(2) / J(3)</th><th class="n">R(3) / R(2)</th></tr>
+<tr><td>Référence : région, niveau J+1, feux ≥ 1 ha, en nombre</td><td class="n">81 %</td><td class="n">11 %</td><td class="n">10,0</td><td class="n">1,32</td></tr>
+<tr><td>France métropolitaine au lieu de la région</td><td class="n">84 %</td><td class="n">30 %</td><td class="n">5,8</td><td class="n">2,09</td></tr>
+<tr><td>Niveau J+2 (bulletin de l'avant-veille)</td><td class="n">74 %</td><td class="n">6 %</td><td class="n">11,0</td><td class="n">0,95</td></tr>
+<tr><td>Tous les feux au lieu des feux ≥ 1 ha</td><td class="n">64 %</td><td class="n">11 %</td><td class="n">10,0</td><td class="n">1,74</td></tr>
+<tr><td>Surface brûlée (ha) au lieu du nombre de feux</td><td class="n">81 %</td><td class="n">6 %</td><td class="n">10,0</td><td class="n">0,78</td></tr>
+<tr><td>Saison 2025 seule</td><td class="n">81 %</td><td class="n">11 %</td><td class="n">9,0</td><td class="n">1,24</td></tr>
+</table>
+<p><b>Ce qui résiste :</b> dans les six variantes, le seuil 2 couvre 64 à 84 % des feux de saison, contre 6 à 30 % pour le seuil 3, pour 6 à 11 fois plus de jours. <b>Ce qui ne résiste pas :</b> l'idée qu'un jour au seuil 3 soit plus « rentable » qu'un jour au seuil 2. Le rapport R(3)/R(2) va de 0,78 à 2,09 et passe sous 1 avec J+2 ou avec la surface. Il ne dépasse nettement 1 qu'à l'échelle nationale, où les niveaux 3 et 4 concentrent les grands feux méditerranéens.</p>
+
+<h3>5. Lecture</h3>
+<p>Le chiffre brut (38 feux couverts au seuil 2 contre 5 au seuil 3) ferait croire que le seuil 2 est sept fois plus « efficace » ; rapporté aux jours mobilisés, il coûte dix fois plus de jours et chaque jour couvre à peu près autant de feux (0,075 contre 0,098 feu par jour). Le chiffre normalisé montre donc que le choix entre 2 et 3 n'est pas une question d'efficacité par jour mais de budget de jours : le seuil 2 achète la couverture (81 % contre 11 %) au prix de 10 à 83 jours par saison dans le Rhône. Cette lecture résiste aux six variantes testées pour la couverture et le coût, mais pas pour le rendement relatif, qui ne doit donc pas être présenté comme un argument.</p>
+
+<h2>F · Effets pervers et éthique</h2>
+<p><b>Risque.</b> Si la couverture C(s) était publiée et servait à juger le SDMIS, elle pourrait se dégrader artificiellement ou s'améliorer sans effet réel. Les surfaces BDIFF sont « estimées » pour une partie des feux : arrondir sous 1 ha un feu survenu un jour sans renfort, ou au-dessus un feu survenu un jour renforcé, change le KPI sans rien changer sur le terrain (Goodhart). Publié à la commune, un taux de feux par ha boisé stigmatiserait aussi des communes classées sur 1 ou 2 feux.</p>
+<p><b>Parade.</b> Publier C(s) avec les effectifs et un indicateur de contrôle produit par un tiers : les alertes reçues au CODIS et les détections satellites (NASA FIRMS). Ne jamais publier en dessous du département, et figer la règle « feu ≥ 1 ha » avant la saison.</p>
+
+<p class="note" style="margin-top:14px">Manques signalés à la direction du SDMIS (dossier de sources) : coût d'une journée de renforcement et enveloppe 2027 (M-5), seuil actuel (M-6), interventions 2015-2026 pour couvrir 2026 et compléter le Rhône (M-1, M-2), taille de feu justifiant le dispositif (définition provisoire : 1 ha).</p>
+</body>
+</html>

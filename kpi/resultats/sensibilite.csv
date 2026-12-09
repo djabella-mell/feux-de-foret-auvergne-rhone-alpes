@@ -1,0 +1,25 @@
+,seuil,jours J(s),couverture C(s),rendement R(s)
+"Référence : ARA, J+1, feux ≥ 1 ha, nombre",≥ 1,2880,1.0,0.016319444444444445
+"Référence : ARA, J+1, feux ≥ 1 ha, nombre",≥ 2,510,0.8085106382978723,0.07450980392156863
+"Référence : ARA, J+1, feux ≥ 1 ha, nombre",≥ 3,51,0.10638297872340426,0.09803921568627451
+"Référence : ARA, J+1, feux ≥ 1 ha, nombre",≥ 4,1,0.0,0.0
+France métropolitaine au lieu de la région,≥ 1,23040,1.0,0.023177083333333334
+France métropolitaine au lieu de la région,≥ 2,4221,0.8408239700374532,0.10637289741767354
+France métropolitaine au lieu de la région,≥ 3,723,0.301498127340824,0.22268326417704012
+France métropolitaine au lieu de la région,≥ 4,30,0.04307116104868914,0.7666666666666667
+Niveau J+2 (avant-veille) au lieu de J+1,≥ 1,2880,1.0,0.016319444444444445
+Niveau J+2 (avant-veille) au lieu de J+1,≥ 2,453,0.7446808510638298,0.0772626931567329
+Niveau J+2 (avant-veille) au lieu de J+1,≥ 3,41,0.06382978723404255,0.07317073170731707
+Niveau J+2 (avant-veille) au lieu de J+1,≥ 4,1,0.0,0.0
+Tous les feux au lieu des feux ≥ 1 ha,≥ 1,2880,1.0,0.078125
+Tous les feux au lieu des feux ≥ 1 ha,≥ 2,510,0.64,0.2823529411764706
+Tous les feux au lieu des feux ≥ 1 ha,≥ 3,51,0.1111111111111111,0.49019607843137253
+Tous les feux au lieu des feux ≥ 1 ha,≥ 4,1,0.0,0.0
+Surface brûlée (ha) au lieu du nombre de feux,≥ 1,2880,1.0,0.10420232638888888
+Surface brûlée (ha) au lieu du nombre de feux,≥ 2,510,0.8118810660483895,0.4777405882352941
+Surface brûlée (ha) au lieu du nombre de feux,≥ 3,51,0.06331165964184927,0.37254901960784315
+Surface brûlée (ha) au lieu du nombre de feux,≥ 4,1,0.0,0.0
+2025 seule,≥ 1,1440,1.0,0.025
+2025 seule,≥ 2,385,0.8055555555555556,0.07532467532467532
+2025 seule,≥ 3,43,0.1111111111111111,0.09302325581395349
+2025 seule,≥ 4,1,0.0,0.0
