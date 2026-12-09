@@ -201,3 +201,45 @@ def filtres(avec_calibrage: bool = True) -> dict:
     sb.caption("Non exploités : les causes des feux (inconnues pour un feu sur deux) et la saison 2026 des feux, "
                "que la BDIFF ne publiera qu'en 2027.")
     return choix
+
+
+# --- aide à la décision : enveloppe de jours (même logique que kpi/calcul_seance3.py, § 4) ------------
+DEBUT_SAISON, FIN_SAISON = 604, 1001      # 4 juin au 1er octobre (journal des décisions, D-10)
+
+
+@st.cache_data(show_spinner=False)
+def aide_decision() -> dict:
+    """Niveau reconstitué de chaque jour de saison 2006-2026 (IFM SAFRAN comparé au seuil calé sur les bulletins)
+    et feux ≥ 1 ha de saison 2006-2025, par département de la région. Rien n'est supposé sur le coût."""
+    d = donnees()
+    seuils = d["ref_ifm_seuils"].set_index("code_departement")
+    j = d["fct_ifm_jour"]
+    j = j[j.point.str.startswith("dep_")][["code_departement", "date", "ifm"]].copy()
+    j["date"] = pd.to_datetime(j["date"])
+    j["annee"] = j.date.dt.year
+    md = j.date.dt.month * 100 + j.date.dt.day
+    j = j[(md >= DEBUT_SAISON) & (md <= FIN_SAISON) & j.annee.between(2006, 2026)]
+    j["n3"] = j.ifm >= j.code_departement.map(seuils.seuil_ifm_niveau3.fillna(np.inf))
+    j["n2"] = (j.ifm >= j.code_departement.map(seuils.seuil_ifm_niveau2)) & ~j.n3   # niveau 2 seul
+    j = j.sort_values(["code_departement", "date"])
+    j["rang2"] = j.n2.groupby([j.code_departement, j.annee]).cumsum()
+    f = d["fct_feux"].copy()
+    f["date"] = pd.to_datetime(f.date_alerte)
+    mdf = f.date.dt.month * 100 + f.date.dt.day
+    f = f[f.code_departement.isin(seuils.index) & f.annee.between(2006, 2025) & (mdf >= DEBUT_SAISON)
+          & (mdf <= FIN_SAISON) & (f.surface_ha >= 1)]
+    j = j.merge(f.groupby(["code_departement", "date"]).size().rename("nf").reset_index(),
+                on=["code_departement", "date"], how="left").fillna({"nf": 0})
+    return {"jours": j, "feux_rhone_par_an": f[f.code_departement == "69"].groupby("annee").size()}
+
+
+def option(jours: pd.DataFrame, enveloppe: float, deps: list[str] | None = None) -> dict:
+    """Règle « niveau 3 toujours, niveau 2 dans l'ordre d'arrivée jusqu'à `enveloppe` jours par saison ».
+    enveloppe = 0 : seuil 3 seul ; enveloppe = inf : seuil 2 sans plafond."""
+    x = jours if deps is None else jours[jours.code_departement.isin(deps)]
+    mob = x.n3 | (x.n2 & (x.rang2 <= enveloppe))
+    hist = x.annee <= 2025
+    feux = x.nf[hist].sum()
+    par_an = mob.groupby([x.code_departement, x.annee]).sum()
+    return {"couverture": x.nf[mob & hist].sum() / feux if feux else np.nan, "feux_couverts": int(x.nf[mob & hist].sum()),
+            "feux": int(feux), "par_an": par_an}
