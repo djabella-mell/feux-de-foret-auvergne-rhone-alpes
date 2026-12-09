@@ -22,7 +22,8 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 - `docs/modele/` : modèle de données cible et entrepôt (couches bronze, silver et marts, consolidation multi-sources), règles de qualité et résultats
 - `pipeline/` : script qui construit l'entrepôt à partir des silos (`python pipeline/construire_entrepot.py`)
   puis `python pipeline/sources_longues.py` : indice forêt météo reconstitué depuis 1958 (SAFRAN) et détections satellitaires FIRMS
-- `kpi/` : atelier 1 du groupe G12, KPI du seuil de déclenchement (notebook, note PDF, résultats)
+- `kpi/` : atelier 1 du groupe G12 (notebook, note PDF, résultats) ; séance 3 : `02_fiches_indicateurs.md` (référence, bruit, seuils d'alerte), `03_attribution.md` (plan d'attribution) et `calcul_seance3.py` (`pip install -r kpi/requirements.txt` puis `python kpi/calcul_seance3.py`)
+- `docs/decisions.md` (journal des décisions) et `docs/specification.md` (décision, objectif chiffré, indicateurs)
 - `dashboard/` : tableau de bord Streamlit « Saison feux 2027 » (cinq pages, lues depuis `data/marts/`)
 - `data/` (hors Git) : silos des sources d'origine (`data/bronze/`), base DuckDB qui les regroupe (`data/entrepot/feux_de_foret.duckdb`) et tables d'analyse exportées en Parquet (`data/marts/`)
 

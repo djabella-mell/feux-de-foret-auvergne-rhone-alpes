@@ -1,4 +1,4 @@
-# Glossaire du projet (v1, 17/11/2026)
+# Glossaire du projet (v2, 07/12/2026)
 
 Ce glossaire fixe le sens de chaque mot **dans ce projet**. Pour chaque terme, on donne la définition retenue, sa source et ce qui reste à vérifier. Il reprend les termes inconnus des quatre analyses individuelles.
 
@@ -24,3 +24,22 @@ Ce glossaire fixe le sens de chaque mot **dans ce projet**. Pour chaque terme, o
 | **Source de vérité** | Source retenue quand deux sources se contredisent sur une même donnée. Le choix par donnée est fait dans la matrice. | Cours S1. |
 | **Proxy** | Donnée de remplacement, moins exacte, utilisée quand la donnée idéale manque. Son biais est documenté. | Cours S1. |
 | **Vérité à date** | Valeur telle qu'elle était connue à une date donnée. Pour la Météo des forêts, c'est le niveau publié la veille, jamais une valeur recalculée après coup. | Cours S2. |
+| **Période équivalente** | Même fenêtre de l'année (ici du 4 juin au 1er octobre), dans les années précédentes. On ne compare jamais juin à août. | Cours S3. |
+| **Situation de référence** | Valeur de comparaison d'un indicateur : médiane des étés équivalents de l'historique retenu. | Cours S3 ; choix dans `kpi/02_fiches_indicateurs.md`. |
+| **Tendance** | Évolution de long terme d'une série. Testée par le test de Mann-Kendall ; pente estimée par Theil-Sen. Jours de danger : +13 jours-département par été (p = 0,03). | Cours S3 ; calcul du 07/12. |
+| **Saisonnalité** | Motif qui se répète chaque année : peu de feux en juin, le maximum en août, un second pic de février à avril. | Cours S3. |
+| **Résidu** | Ce qui reste d'une série après retrait de la tendance et de la saisonnalité. C'est le signal qui intéresse, mêlé de bruit. | Cours S3. |
+| **Bruit** | Variation habituelle d'un indicateur d'un été à l'autre, observée sur l'historique retenu. Mesurée par l'écart-type et par la plus forte variation. | Cours S3. |
+| **Historique retenu** | Années utilisées pour estimer le bruit : la plus ancienne année de départ sans tendance significative (Mann-Kendall p > 0,10), avec au moins dix étés. | Journal D-11. |
+| **Effectif fiable** | Saison comptant au moins 10 feux ≥ 1 ha. Sous ce seuil, une couverture est notée « non concluante ». | Journal D-13. |
+| **Non estimable** | Indicateur dont l'effectif est trop faible pour une valeur par été (Rhône : 15 étés sur 20 sans feu ≥ 1 ha). Publié sur 20 étés cumulés. | Journal D-13. |
+| **Intervalle de Wilson** | Intervalle à 95 % d'une proportion, utilisé pour une couverture. Exemple : 38 feux sur 47, soit 81 % (67 à 90 %). | Calcul du 07/12. |
+| **IFM (indice forêt météo)** | Indice canadien de danger d'incendie calculé chaque jour à partir de la température, de l'humidité, du vent et de la pluie. Recalculé depuis 1958 avec les données SAFRAN de Météo-France. | Fiche SAFRAN ; `pipeline/ifm.py`. |
+| **Niveau reconstitué** | Niveau 2 ou 3 d'un jour d'avant 2024, déduit de l'IFM du jour comparé à un seuil par département calibré sur les bulletins 2024-2026. Proxy du niveau publié. | Journal D-12. |
+| **Seuil d'alerte** | Valeur d'un indicateur au-delà de la plus forte variation habituelle de l'historique retenu, liée à une action écrite. Ne se confond pas avec le seuil de déclenchement (niveau du bulletin). | Cours S3 ; fiches. |
+| **Cible** | Valeur à atteindre, chiffrée et datée, avec sa méthode de fixation (historique, comparative, normative ou politique). | Cours S2 et S3. |
+| **Attribution** | Raisonnement qui isole la variation causée par l'action évaluée, au-delà de la variation naturelle. Une corrélation dans le temps ne la prouve pas. | Cours S3. |
+| **Groupe de comparaison** | Territoires non concernés par l'action mais comparables (météo, risque, couvert, histoire des feux, manière de déclarer). Choisi avant de regarder les résultats. | `kpi/03_attribution.md` ; journal D-14. |
+| **Différence de différences** | Variation du territoire traité moins variation des territoires comparables. | `kpi/03_attribution.md`. |
+| **Placebo** | La même comparaison rejouée sur le passé, quand aucune action n'avait eu lieu. Sa dispersion donne le bruit de l'attribution. | `kpi/03_attribution.md`, § 5. |
+| **Jour renforcé (jour traité)** | Jour où le dispositif renforcé a été effectivement déclenché. Sa trace doit être tenue par le SDMIS (demande M-7). | `kpi/03_attribution.md`. |
