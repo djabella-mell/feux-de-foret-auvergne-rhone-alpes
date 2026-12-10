@@ -460,6 +460,172 @@ def fig_enveloppe(env: pd.DataFrame, rep: dict):
     plt.close(fig)
 
 
+# ----------------------------------------------------------------------------------------------
+# 5. Les questions de la commande : les deux plaintes des chefs de centre, le Rhône face aux autres
+# ----------------------------------------------------------------------------------------------
+def plaintes(jours: pd.DataFrame, feux: pd.DataFrame) -> pd.DataFrame:
+    """« L'indice annonce un danger élevé sans feu » et « des feux partent quand l'indice est au plus bas »."""
+    j = jours[jours.annee.isin(ANNEES)].merge(feux.groupby(["code_departement", "date"]).size().rename("nf").reset_index(),
+                                             on=["code_departement", "date"], how="left").fillna({"nf": 0})
+    lignes = []
+    for nom, m in (("niveau ≥ 2", j.n2), ("niveau ≥ 3", j.n3)):
+        x = j[m]
+        lignes.append({"mesure": f"jours {nom} sans feu ≥ 1 ha", "valeur": float((x.nf == 0).mean()),
+                       "numerateur": int((x.nf == 0).sum()), "denominateur": int(len(x))})
+    lignes.append({"mesure": "feux ≥ 1 ha de saison partis un jour de niveau 1", "valeur": float(j.nf[~j.n2].sum() / j.nf.sum()),
+                   "numerateur": int(j.nf[~j.n2].sum()), "denominateur": int(j.nf.sum())})
+    return pd.DataFrame(lignes)
+
+
+def departements(jours: pd.DataFrame, feux: pd.DataFrame, d: dict, decl: pd.Series) -> pd.DataFrame:
+    """Comportement de l'indice dans chaque département de la région, 20 saisons (niveau reconstitué)."""
+    j = jours[jours.annee.isin(ANNEES)].merge(feux.groupby(["code_departement", "date"]).size().rename("nf").reset_index(),
+                                             on=["code_departement", "date"], how="left").fillna({"nf": 0})
+    noms = d["dim_departements"].set_index("code_departement").libelle_departement
+    lignes = []
+    for dep, x in j.groupby("code_departement"):
+        f = x.nf.sum()
+        lignes.append({"code_departement": dep, "departement": noms.get(dep, dep), "feux_ge_1ha": int(f),
+                       "couverture_seuil2": x.nf[x.n2].sum() / f if f else np.nan,
+                       "couverture_seuil3": x.nf[x.n3].sum() / f if f else np.nan,
+                       "jours_niveau2_par_ete": x.n2.sum() / len(ANNEES),
+                       "jours_niveau2_sans_feu": float((x[x.n2].nf == 0).mean()),
+                       "feux_bdiff_pour_100_interventions": float(100 * decl.get(dep, np.nan))})
+    return pd.DataFrame(lignes).set_index("code_departement")
+
+
+def national(d: dict) -> pd.DataFrame:
+    """Le Rhône face à la France : bulletins réels (96 départements) et statistiques des SIS (2014-2024)."""
+    dj = d["fct_danger_jour"]
+    dj = dj[dj.niveau_j1.notna()]
+    j2 = (dj.niveau_j1 >= 2).groupby([dj.code_departement, dj.annee]).sum().unstack()
+    sis = d["fct_sdis_feux_vegetation"]
+    sis = sis[sis.annee.between(2014, 2024) & sis.feux_vegetation.notna()]
+    g = sis.groupby("code_departement")[["feux_bdiff", "feux_vegetation"]].sum()
+    taux = 100 * g.feux_bdiff / g.feux_vegetation
+    inter = sis.groupby("code_departement").feux_vegetation.mean()
+    lignes = []
+    for an in j2.columns:
+        lignes.append({"mesure": f"jours de niveau ≥ 2 en {an}", "rhone": float(j2.loc["69", an]),
+                       "mediane_france": float(j2[an].median()), "rang_rhone": int(j2[an].rank(ascending=False, method="min")["69"]),
+                       "nb_departements": int(j2[an].notna().sum())})
+    lignes.append({"mesure": "interventions feux de végétation par an (2014-2024)", "rhone": float(inter["69"]),
+                   "mediane_france": float(inter.median()), "rang_rhone": int(inter.rank(ascending=False, method="min")["69"]),
+                   "nb_departements": int(len(inter))})
+    lignes.append({"mesure": "feux BDIFF pour 100 interventions (2014-2024)", "rhone": float(taux["69"]),
+                   "mediane_france": float(taux.median()), "rang_rhone": int(taux.rank(ascending=False, method="min")["69"]),
+                   "nb_departements": int(len(taux))})
+    # couverture et part des jours selon le seuil, bulletins réels 2024-2025
+    fe = d["fct_feux"]
+    fe = fe[fe.annee.isin([2024, 2025]) & (fe.surface_ha >= SEUIL_FEU_HA) & fe.niveau_j1.notna()]
+    dj2 = dj[dj.annee.isin([2024, 2025])]
+    regions = set(d["ref_ifm_seuils"].code_departement)
+    for nom, deps in (("France", None), ("région", regions), ("Rhône", {"69"})):
+        f = fe if deps is None else fe[fe.code_departement.isin(deps)]
+        x = dj2 if deps is None else dj2[dj2.code_departement.isin(deps)]
+        for s_ in (2, 3):
+            lignes.append({"mesure": f"bulletins 2024-2025, {nom}, seuil {s_} : feux couverts",
+                           "rhone": float((f.niveau_j1 >= s_).mean()) if len(f) else np.nan, "mediane_france": np.nan,
+                           "rang_rhone": np.nan, "nb_departements": int(len(f))})
+            lignes.append({"mesure": f"bulletins 2024-2025, {nom}, seuil {s_} : part des jours", "rhone": float((x.niveau_j1 >= s_).mean()),
+                           "mediane_france": np.nan, "rang_rhone": np.nan, "nb_departements": int(len(x))})
+    return pd.DataFrame(lignes).set_index("mesure")
+
+
+# ----------------------------------------------------------------------------------------------
+# 6. Prévoir : la saison 2027 avant qu'elle commence, la fin de saison pendant qu'elle se déroule,
+#    et un modèle de probabilité de feu comparé au niveau de la Météo des forêts
+# ----------------------------------------------------------------------------------------------
+def previsions(d: dict) -> dict:
+    import prevision as pv
+    jr = pv.jours_saison(d["fct_ifm_jour"], d["ref_ifm_seuils"])
+    out = {}
+    lignes = []
+    for dep in sorted(jr.code_departement.unique()):
+        for col, nom in (("n2p", "jours de niveau ≥ 2"), ("n2s", "jours de niveau 2 seul")):
+            y = pv.comptes(jr, dep, col)
+            for debut, tend in ((1959, True), (1959, False), (1991, False)):
+                r = pv.resume_loi(pv.loi_saison(y, 2027, debut, tend))
+                lignes.append({"code_departement": dep, "serie": nom, "reference": f"{debut}-2026", "tendance": tend, **r})
+    out["prevision_2027"] = pd.DataFrame(lignes)
+    y69 = pv.comptes(jr, "69")
+    out["backtest_annuel"] = pv.backtest_annuel(y69, 1959, True)
+    c2p, c2s = pv.cumuls(jr, "69")
+    out["backtest_saison"] = pv.backtest_saison(c2p, c2s)
+    out["modele"] = modele_feu(d, jr)
+    out["serie_rhone"] = y69
+    return out
+
+
+def modele_feu(d: dict, jr: pd.DataFrame) -> dict:
+    """Régression logistique : probabilité qu'un feu ≥ 1 ha parte un jour donné dans un département, à partir des
+    seules variables météo de la réanalyse. Entraînée sur 2006-2019, testée sur 2020-2025. On la compare au niveau
+    reconstitué à nombre de jours de renfort égal dans chaque département."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.preprocessing import StandardScaler
+    VAR = ["ifm", "ffmc", "dmc", "dc", "isi", "bui", "t_max_c", "hu_moy_pct", "vent_ms", "pluie_mm", "swi_pct"]
+    j = jr[jr.annee.isin(ANNEES)]
+    m = d["fct_ifm_jour"]
+    m = m[m.point.str.startswith("dep_")].copy()
+    m["date"] = pd.to_datetime(m["date"])
+    j = j.merge(m[["code_departement", "date"] + [v for v in VAR if v != "ifm"]], on=["code_departement", "date"])
+    f = d["fct_feux"]
+    f = f[f.surface_ha >= SEUIL_FEU_HA].assign(date=lambda x: pd.to_datetime(x.date_alerte))
+    j = j.merge(f.groupby(["code_departement", "date"]).size().rename("nf").reset_index(), on=["code_departement", "date"],
+                how="left").fillna({"nf": 0})
+    j["y"] = (j.nf > 0).astype(int)
+    tr, te = j.annee <= 2019, j.annee >= 2020
+    sc = StandardScaler().fit(j.loc[tr, VAR])
+    lr = LogisticRegression(max_iter=3000, C=0.5).fit(sc.transform(j.loc[tr, VAR]), j.y[tr])
+    t = j[te].copy()
+    t["p_modele"] = lr.predict_proba(sc.transform(t[VAR]))[:, 1]
+    t["ratio_ifm"] = t.ifm / t.code_departement.map(d["ref_ifm_seuils"].set_index("code_departement").seuil_ifm_niveau2)
+    courbe = []
+    q0 = t.n2p.mean()                     # part des jours de niveau ≥ 2 sur la période de test
+    for q in np.round(np.arange(0, 0.61, 0.01), 2):
+        ligne = {"part_jours": q}
+        for sc_ in ("ratio_ifm", "p_modele"):
+            cov = 0
+            for _, g in t.groupby("code_departement"):
+                # chaque département garde sa part propre de jours de danger, mise à l'échelle de q
+                k = min(len(g), int(round(q / q0 * g.n2p.sum())))
+                cov += g.nf.values[np.argsort(-g[sc_].values)[:k]].sum()
+            ligne[sc_] = cov / t.nf.sum()
+        courbe.append(ligne)
+    cov_mod = 0
+    for _, g in t.groupby("code_departement"):
+        cov_mod += g.nf.values[np.argsort(-g.p_modele.values)[:int(g.n2p.sum())]].sum()
+    o = t.sort_values("p_modele", ascending=False)
+    jours_meme = int(np.searchsorted(o.nf.cumsum().values, t.nf[t.n2p].sum())) + 1
+    resume = {"feux_test": int(t.nf.sum()), "jours_niveau2_test": int(t.n2p.sum()), "couverts_niveau2": int(t.nf[t.n2p].sum()),
+              "couverts_modele_memes_jours": int(cov_mod), "jours_modele_meme_couverture": jours_meme,
+              "auc_ifm": float(roc_auc_score(t.y, t.ifm)), "auc_ratio_ifm": float(roc_auc_score(t.y, t.ratio_ifm)),
+              "auc_modele": float(roc_auc_score(t.y, t.p_modele))}
+    coef = pd.DataFrame({"variable": VAR, "coefficient_standardise": lr.coef_[0]}).sort_values("coefficient_standardise", key=abs, ascending=False)
+    return {"courbe": pd.DataFrame(courbe), "resume": resume, "coefficients": coef}
+
+
+def fig_prevision(prev: pd.DataFrame, y: pd.Series):
+    import prevision as pv
+    style()
+    t = pv.loi_saison(y, 2027, 1959, True)
+    fig, ax = plt.subplots(figsize=(8.6, 4.0))
+    bins = np.arange(0, 101, 5)
+    ax.hist(np.minimum(t, 100), bins=bins, weights=np.full(len(t), 100 / len(t)), color=COULEUR["serie"], rwidth=.9)
+    for x, lib in ((38, "enveloppe 38 j"),):
+        ax.axvline(x, color=COULEUR["alerte"], lw=1.2, ls="--")
+        ax.text(x + 1, ax.get_ylim()[1] * .9, f"{lib} : {100 * (t > x).mean():.0f} % de risque de dépassement", color=COULEUR["alerte"], fontsize=8.5)
+    ax.set_xlabel("jours de niveau ≥ 2 dans le Rhône en 2027 (saison du 4 juin au 1er octobre)")
+    ax.set_ylabel("probabilité, en %")
+    ax.set_title("Saison 2027 : médiane %d jours, 8 étés sur 10 entre %d et %d" % (np.median(t), np.quantile(t, .1), np.quantile(t, .9)),
+                 loc="left", fontsize=10.5, color=COULEUR["texte"])
+    fig.text(0.01, 0.01, "Loi binomiale négative avec tendance, ajustée sur 1959-2026 (niveau reconstitué).", fontsize=7.5, color=COULEUR["gris"])
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(SORTIE / "s3_prevision_2027.png", dpi=150)
+    plt.close(fig)
+
+
 def style():
     plt.rcParams.update({"figure.facecolor": COULEUR["fond"], "axes.facecolor": COULEUR["fond"],
                          "savefig.facecolor": COULEUR["fond"], "axes.edgecolor": "#3A465B",
@@ -691,6 +857,17 @@ def principal():
     rpn = rendement_par_niveau(jj, ff); rpn.to_csv(SORTIE / "s3_rendement_par_niveau.csv", index=False)
     env = enveloppe(jj, ff); env.to_csv(SORTIE / "s3_enveloppe.csv", index=False)
     rep = repere_jours_rhone(jj)
+    pr = previsions(d)
+    pr["prevision_2027"].to_csv(SORTIE / "s3_prevision_2027.csv", index=False)
+    pr["backtest_annuel"].to_csv(SORTIE / "s3_backtest_annuel.csv", index=False)
+    pr["backtest_saison"].to_csv(SORTIE / "s3_backtest_saison.csv", index=False)
+    pr["modele"]["courbe"].to_csv(SORTIE / "s3_modele_courbe.csv", index=False)
+    pr["modele"]["coefficients"].to_csv(SORTIE / "s3_modele_coefficients.csv", index=False)
+    pd.Series(pr["modele"]["resume"]).to_csv(SORTIE / "s3_modele_resume.csv", header=["valeur"])
+    fig_prevision(pr["prevision_2027"], pr["serie_rhone"])
+    pl = plaintes(jj, ff); pl.to_csv(SORTIE / "s3_plaintes.csv", index=False)
+    dep = departements(jj, ff, d, taux_declaration(d)); dep.to_csv(SORTIE / "s3_departements.csv")
+    nat = national(d); nat.to_csv(SORTIE / "s3_national.csv")
     fig_enveloppe(env, rep)
 
     resume = {"retenus": retenus, "groupe_comparaison": groupe, "j2_rhone_2026": j26,

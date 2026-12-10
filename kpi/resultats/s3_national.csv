@@ -1,0 +1,18 @@
+mesure,rhone,mediane_france,rang_rhone,nb_departements
+jours de niveau ≥ 2 en 2024,10.0,1.0,22.0,96
+jours de niveau ≥ 2 en 2025,29.0,25.0,41.0,96
+jours de niveau ≥ 2 en 2026,83.0,74.0,34.0,96
+interventions feux de végétation par an (2014-2024),719.7272727272727,411.0,18.0,95
+feux BDIFF pour 100 interventions (2014-2024),0.7452317797145384,1.9147398843930636,71.0,95
+"bulletins 2024-2025, France, seuil 2 : feux couverts",0.8408239700374532,,,534
+"bulletins 2024-2025, France, seuil 2 : part des jours",0.183203125,,,23040
+"bulletins 2024-2025, France, seuil 3 : feux couverts",0.301498127340824,,,534
+"bulletins 2024-2025, France, seuil 3 : part des jours",0.03138020833333333,,,23040
+"bulletins 2024-2025, région, seuil 2 : feux couverts",0.8085106382978723,,,47
+"bulletins 2024-2025, région, seuil 2 : part des jours",0.17708333333333334,,,2880
+"bulletins 2024-2025, région, seuil 3 : feux couverts",0.10638297872340426,,,47
+"bulletins 2024-2025, région, seuil 3 : part des jours",0.017708333333333333,,,2880
+"bulletins 2024-2025, Rhône, seuil 2 : feux couverts",0.6666666666666666,,,3
+"bulletins 2024-2025, Rhône, seuil 2 : part des jours",0.1625,,,240
+"bulletins 2024-2025, Rhône, seuil 3 : feux couverts",0.0,,,3
+"bulletins 2024-2025, Rhône, seuil 3 : part des jours",0.016666666666666666,,,240
