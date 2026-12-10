@@ -25,9 +25,6 @@ GRIS = "#55555b"            # mise en retrait
 # échelle officielle de la Météo des forêts (sémantique, toujours avec sa légende)
 NIVEAUX = {1: ("Faible", "#3f9b45"), 2: ("Modéré", "#f2c919"), 3: ("Élevé", "#ef7d18"), 4: ("Très élevé", "#d62b2b")}
 
-PERIMETRES = {"Auvergne-Rhône-Alpes": "region", "France métropolitaine": "france", "Rhône (69) seul": "rhone"}
-TAILLES = {"Feux de plus d'1 ha": 1.0, "Feux de plus de 5 ha": 5.0, "Tous les feux": 0.0}
-ECHEANCES = {"J+1 (bulletin de la veille)": "niveau_j1", "J+2 (bulletin de l'avant-veille)": "niveau_j2"}
 
 
 # --- format français ----------------------------------------------------------------------
@@ -49,60 +46,6 @@ def donnees() -> dict[str, pd.DataFrame]:
         st.error(f"Données introuvables : {MARTS}. Lancez d'abord `python pipeline/construire_entrepot.py`.")
         st.stop()
     return {p.stem: pd.read_parquet(p) for p in MARTS.glob("*.parquet")}
-
-
-def departements_du_perimetre(d, perimetre: str) -> set[str]:
-    dj = d["fct_danger_jour"]
-    if perimetre == "rhone":
-        return {"69"}
-    if perimetre == "region":
-        return set(dj.loc[dj.code_region == "84", "code_departement"])
-    return set(dj.code_departement)
-
-
-# --- KPIs du seuil ------------------------------------------------------------------------
-def indicateurs(d, deps: set[str], annees: list[int], niveau: str = "niveau_j1", seuil_ha: float = 1.0,
-                mesure: str = "nombre") -> pd.DataFrame:
-    """Pour chaque seuil s : jours de renforcement J(s), feux couverts F(s), couverture C(s),
-    rendement R(s) = F(s) / J(s), précision P(s) = jours actifs / J(s). R(s) = P(s) × M(s), exacte."""
-    dj = d["fct_danger_jour"]
-    dj = dj[dj.code_departement.isin(deps) & dj.annee.isin(annees) & dj[niveau].notna()]
-    f = d["fct_feux"]
-    f = f[f.code_departement.isin(deps) & f.annee.isin(annees) & (f.surface_ha >= seuil_ha)]
-    f = f.merge(dj[["code_departement", "jour", niveau]].rename(columns={niveau: "niv"}),
-                left_on=["code_departement", "date_alerte"], right_on=["code_departement", "jour"], how="left")
-    poids = f.surface_ha if mesure == "surface" else pd.Series(1.0, index=f.index)
-    actifs = set(zip(f.code_departement, pd.to_datetime(f.date_alerte)))
-    total_jours = len(dj)
-    lignes = []
-    for s in (1, 2, 3, 4):
-        jr = dj[dj[niveau] >= s]
-        J = len(jr)
-        Jact = sum((c, pd.Timestamp(j)) in actifs for c, j in zip(jr.code_departement, jr.jour))
-        F = poids[f.niv >= s].sum()
-        Fs = poids[f.niv.notna()].sum()
-        lignes.append({"seuil": s, "jours": J, "part_jours": J / total_jours if total_jours else np.nan,
-                       "jours_actifs": Jact, "feux_couverts": F, "feux_saison": Fs,
-                       "feux_hors_saison": poids[f.niv.isna()].sum(),
-                       "couverture": F / Fs if Fs else np.nan, "rendement": F / J if J else np.nan,
-                       "precision": Jact / J if J else np.nan})
-    return pd.DataFrame(lignes).set_index("seuil")
-
-
-def variantes(d) -> pd.DataFrame:
-    """Test de sensibilité : la conclusion tient-elle si l'on change un choix raisonnable ?"""
-    ara = departements_du_perimetre(d, "region")
-    cas = {
-        "Référence (région, J+1, ≥ 1 ha, nombre)": indicateurs(d, ara, [2024, 2025]),
-        "France métropolitaine": indicateurs(d, departements_du_perimetre(d, "france"), [2024, 2025]),
-        "Bulletin de l'avant-veille (J+2)": indicateurs(d, ara, [2024, 2025], niveau="niveau_j2"),
-        "Tous les feux": indicateurs(d, ara, [2024, 2025], seuil_ha=0),
-        "Surface brûlée au lieu du nombre": indicateurs(d, ara, [2024, 2025], mesure="surface"),
-        "Saison 2025 seule": indicateurs(d, ara, [2025]),
-    }
-    return pd.DataFrame({k: {"C2": v.loc[2, "couverture"], "C3": v.loc[3, "couverture"],
-                             "R3_R2": v.loc[3, "rendement"] / v.loc[2, "rendement"],
-                             "J2_J3": v.loc[2, "jours"] / v.loc[3, "jours"]} for k, v in cas.items()}).T
 
 
 # --- style --------------------------------------------------------------------------------
@@ -132,6 +75,29 @@ CSS = f"""
 .alerte {{ border-left: 3px solid {NIVEAUX[3][1]}; background: {CARTE}; border-radius: 8px; padding: .9rem 1.1rem;
            color: {TEXTE_2}; font-size: .95rem; line-height: 1.55; margin: .4rem 0 1.2rem 0; }}
 .titre-graph {{ color: {TEXTE}; font-weight: 700; font-size: 1.02rem; line-height: 1.35; margin: .4rem 0 -.2rem 0; }}
+.question {{ color: {TEXTE_2}; font-size: .93rem; font-style: italic; border-left: 2px solid {GRILLE};
+             padding: .1rem 0 .1rem .8rem; margin: -.4rem 0 1rem 0; }}
+.question b {{ color: {TEXTE}; font-style: normal; font-weight: 600; }}
+.section {{ color: {TEXTE}; font-size: 1.35rem; font-weight: 800; margin: 2.2rem 0 .2rem 0; }}
+.section-sous {{ color: {MUET}; font-size: .95rem; margin-bottom: .9rem; }}
+.cmd {{ background: {CARTE}; border-radius: 10px; padding: 1rem 1.1rem; height: 100%; border: 1px solid {GRILLE}; }}
+.cmd .badge {{ display: inline-block; color: {FOND}; background: {ACCENT}; font-weight: 800; border-radius: 6px;
+              font-size: .78rem; padding: .1rem .5rem; margin-bottom: .55rem; letter-spacing: .04em; }}
+.cmd .badge.info {{ background: {TEXTE_2}; }}
+.cmd .q {{ color: {TEXTE}; font-size: 1.02rem; font-weight: 600; line-height: 1.4; margin-bottom: .5rem; }}
+.cmd .r {{ color: {MUET}; font-size: .88rem; line-height: 1.45; }}
+.flux {{ display: flex; gap: .5rem; align-items: stretch; margin: .3rem 0 1rem 0; flex-wrap: wrap; }}
+.flux .e {{ flex: 1 1 0; min-width: 150px; background: {CARTE}; border-radius: 10px; padding: .85rem 1rem; border-top: 3px solid {ACCENT}; }}
+.flux .e .h {{ color: {ACCENT}; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }}
+.flux .e .t {{ color: {TEXTE}; font-weight: 700; margin: .25rem 0 .3rem 0; }}
+.flux .e .d {{ color: {TEXTE_2}; font-size: .86rem; line-height: 1.45; }}
+.flux .fl {{ color: {MUET}; align-self: center; font-size: 1.4rem; }}
+table.ind {{ width: 100%; border-collapse: collapse; font-size: .92rem; margin: .2rem 0 .6rem 0; }}
+table.ind th {{ text-align: left; color: {MUET}; font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
+               border-bottom: 1px solid {GRILLE}; padding: .5rem .6rem; }}
+table.ind td {{ color: {TEXTE_2}; border-bottom: 1px solid {GRILLE}; padding: .65rem .6rem; vertical-align: top; line-height: 1.45; }}
+table.ind td b {{ color: {TEXTE}; }}
+table.ind td.v {{ color: {TEXTE}; font-weight: 700; white-space: nowrap; }}
 h3 {{ font-size: 1.22rem !important; margin-top: 1.4rem !important; }}
 </style>
 """
@@ -142,9 +108,15 @@ def page(titre_onglet: str) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-def entete(surtitre: str, titre: str, chapo: str) -> None:
-    st.markdown(f'<div class="surtitre">{surtitre}</div><div class="titre">{titre}</div>'
+def entete(surtitre: str, titre: str, chapo: str, question: str | None = None) -> None:
+    q = f'<div class="question"><b>Votre question</b> · « {question} »</div>' if question else ""
+    st.markdown(f'<div class="surtitre">{surtitre}</div>{q}<div class="titre">{titre}</div>'
                 f'<div class="chapo">{chapo}</div>', unsafe_allow_html=True)
+
+
+def section(titre: str, sous: str = "") -> None:
+    st.markdown(f'<div class="section">{titre}</div>' + (f'<div class="section-sous">{sous}</div>' if sous else ""),
+                unsafe_allow_html=True)
 
 
 def kpis(items: list[tuple[str, str, str]]) -> None:
@@ -178,29 +150,7 @@ def graphique(fig: go.Figure) -> None:
     titre = (fig.layout.meta or {}).get("titre") if isinstance(fig.layout.meta, dict) else None
     if titre:
         st.markdown(f'<div class="titre-graph">{titre}</div>', unsafe_allow_html=True)
-    st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False, "locale": "fr"})
-
-
-# --- barre latérale -------------------------------------------------------------------------
-def filtres(avec_calibrage: bool = True) -> dict:
-    sb = st.sidebar
-    choix = {}
-    if avec_calibrage:
-        sb.markdown("### Filtres")
-        choix["perimetre"] = PERIMETRES[sb.selectbox("Territoire de calibrage", list(PERIMETRES), index=0,
-                                                       help="Le Rhône seul compte trop peu de feux pour conclure.")]
-        choix["seuil_ha"] = TAILLES[sb.selectbox("Feu significatif", list(TAILLES), index=0)]
-        choix["niveau"] = ECHEANCES[sb.radio("Échéance du bulletin", list(ECHEANCES), index=0)]
-        choix["annees"] = sb.multiselect("Saisons (feux et bulletins connus)", [2024, 2025], default=[2024, 2025]) or [2024, 2025]
-    if avec_calibrage:
-        sb.markdown("---")
-    sb.caption("**Sources** : BDIFF (MASA-IGN, extraction du 18/11/2026, non commerciale, droits réservés) · "
-               "Météo des forêts et données quotidiennes (Météo-France, Licence Ouverte) · Statistiques des SIS "
-               "(DGSCGC) · COG 2026 (Insee) · BD Forêt V2, ADMIN EXPRESS (IGN) · GASPAR (Géorisques) · "
-               "Casernes SDMIS (Grand Lyon). Détail page « Sources et méthode ».")
-    sb.caption("Non exploités : les causes des feux (inconnues pour un feu sur deux) et la saison 2026 des feux, "
-               "que la BDIFF ne publiera qu'en 2027.")
-    return choix
+    st.plotly_chart(fig, width="stretch", config={"displaylogo": False, "locale": "fr"})
 
 
 # --- aide à la décision : enveloppe de jours (même logique que kpi/calcul_seance3.py, § 4) ------------
@@ -243,3 +193,78 @@ def option(jours: pd.DataFrame, enveloppe: float, deps: list[str] | None = None)
     par_an = mob.groupby([x.code_departement, x.annee]).sum()
     return {"couverture": x.nf[mob & hist].sum() / feux if feux else np.nan, "feux_couverts": int(x.nf[mob & hist].sum()),
             "feux": int(feux), "par_an": par_an}
+
+
+# --- prévisions (module kpi/prevision.py, partagé avec le calcul de la séance 3) --------------------------
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kpi"))
+import prevision as pv  # noqa: E402
+
+RESULTATS = Path(__file__).resolve().parents[1] / "kpi" / "resultats"
+NOMS_DEP = {"01": "Ain", "03": "Allier", "07": "Ardèche", "15": "Cantal", "26": "Drôme", "38": "Isère", "42": "Loire",
+            "43": "Haute-Loire", "63": "Puy-de-Dôme", "69": "Rhône", "73": "Savoie", "74": "Haute-Savoie"}
+
+
+@st.cache_data(show_spinner=False)
+def jours_prevision() -> pd.DataFrame:
+    d = donnees()
+    return pv.jours_saison(d["fct_ifm_jour"], d["ref_ifm_seuils"])
+
+
+@st.cache_data(show_spinner="Calcul de 20 000 saisons possibles…")
+def loi_2027(dep: str, col: str, debut: int, tendance: bool) -> np.ndarray:
+    return pv.loi_saison(pv.comptes(jours_prevision(), dep, col), 2027, debut, tendance)
+
+
+@st.cache_data(show_spinner=False)
+def resultat(nom: str) -> pd.DataFrame:
+    return pd.read_csv(RESULTATS / f"{nom}.csv", dtype={"code_departement": str})
+
+
+def etape(numero: int, total: int, suivante: tuple[str, str] | None) -> None:
+    """Pied de page du mode présentation : où l'on en est, et le bouton vers l'étape suivante."""
+    st.markdown("<br>", unsafe_allow_html=True)
+    c1, c2 = st.columns([2, 1])
+    c1.progress(numero / total, text=f"Page {numero} sur {total}")
+    if suivante:
+        c2.page_link(suivante[0], label=f"Page suivante : {suivante[1]}", icon=":material/arrow_forward:")
+
+
+# Le parcours : l'objectif et le contexte, les trois indicateurs, les recommandations.
+Q_NIVEAU = ("À partir de quel niveau de la Météo des forêts devons-nous déclencher le dispositif renforcé ? "
+            "Le seuil actuel ne nous convient pas.")
+Q_OU = "Où faut-il concentrer nos moyens, humains comme financiers, pour lutter au mieux contre les départs de feu ?"
+
+PARCOURS = [("vues/accueil.py", "Objectif et contexte", "Le cadrage"),
+            ("vues/indicateurs.py", "Ce que montrent les données", "Trois indicateurs"),
+            ("vues/recommandations.py", "Nos recommandations", "La décision")]
+
+
+def pied(fichier: str) -> None:
+    i = [p for p, _, _ in PARCOURS].index(fichier)
+    suivante = PARCOURS[i + 1][:2] if i + 1 < len(PARCOURS) else None
+    etape(i + 1, len(PARCOURS), suivante)
+
+
+@st.cache_data(show_spinner=False)
+def communes_geo(bois: float = 0.4, km: float = 4.0):
+    """Communes du Rhône : contours, taux de boisement, distance à la caserne la plus proche, repérage."""
+    import json
+    from shapely.geometry import shape
+    d = donnees()
+    c = d["dim_communes_rhone"].copy()
+    k = d["dim_casernes"]
+    k = k[k.cis != "Hors CIS"].reset_index(drop=True)
+    geoms = [shape(json.loads(g)) for g in c.geojson]
+    pts = [g.representative_point() for g in geoms]
+    c["lon"], c["lat"] = [p.x for p in pts], [p.y for p in pts]
+    la1, lo1 = np.radians(c.lat.values)[:, None], np.radians(c.lon.values)[:, None]
+    la2, lo2 = np.radians(k.lat.values)[None], np.radians(k.lon.values)[None]
+    h = np.sin((la2 - la1) / 2) ** 2 + np.cos(la1) * np.cos(la2) * np.sin((lo2 - lo1) / 2) ** 2
+    dist = 2 * 6371 * np.arcsin(np.sqrt(h))
+    c["distance_cis_km"] = dist.min(axis=1)
+    c["cis_proche"] = k.nom_site.values[dist.argmin(axis=1)]
+    c["reperee"] = (c.taux_boisement >= bois) & (c.distance_cis_km >= km)
+    anneaux = {code: [list(p.exterior.coords) for p in ([g] if g.geom_type == "Polygon" else list(g.geoms))]
+               for code, g in zip(c.code_commune, geoms)}
+    return c.drop(columns="geojson"), k, anneaux
