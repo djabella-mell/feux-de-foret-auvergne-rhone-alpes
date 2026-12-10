@@ -225,7 +225,7 @@ On fait varier la taille retenue pour un feu significatif. Région, 20 étés re
 2. Chaque valeur de C est publiée avec son effectif. Sous 10 feux, elle est notée « non concluante ».
 3. Un indicateur de contrôle produit par un tiers accompagne C : détections satellitaires NASA FIRMS (déjà dans l'entrepôt) et alertes reçues au CODIS. Si C monte pendant que le rapport entre détections et interventions baisse, on suspecte la mesure.
 
-## 8. Aide à la décision : prix d'un feu couvert et enveloppe de jours
+## 7. Aide à la décision : prix d'un feu couvert et enveloppe de jours
 
 Ajout du 09/12/2026. Les fiches mesurent le seuil ; cette section traduit les mêmes données en options budgétaires. Calcul : `kpi/calcul_seance3.py`, § 4. Tables : `s3_rendement_par_niveau.csv`, `s3_enveloppe.csv`. Figure : `s3_enveloppe.png`.
 
@@ -251,7 +251,44 @@ Jours de niveau ≥ 2 par saison dans le Rhône : médiane 9,5, 9 étés sur 10 
 
 ---
 
-## 7. Ce qui reste à confirmer
+## 8. Les constats de la commande et la position du Rhône
+
+Ajout du 09/12/2026 (`kpi/calcul_seance3.py`, § 5 ; tables `s3_plaintes.csv`, `s3_departements.csv`, `s3_national.csv`).
+
+| Constat des chefs de centre | Mesure (région, 2006-2025) |
+|---|---|
+| Danger annoncé sans feu | 92,6 % des jours de niveau ≥ 2 sans feu ≥ 1 ha (4 629 / 4 999) ; 83,7 % au niveau 3 (426 / 509) |
+| Feux les jours d'indice bas | 29,4 % des feux d'été ≥ 1 ha un jour de niveau 1 (186 / 632) |
+
+| Rhône face à la France | Rhône | Médiane | Rang |
+|---|---|---|---|
+| Jours de niveau ≥ 2 (bulletin) 2024 / 2025 / 2026 | 10 / 29 / 83 | 1 / 25 / 74 | 22e / 41e / 34e sur 96 |
+| Interventions feux de végétation par an, 2014-2024 | 720 | 411 | 18e sur 95 |
+| Feux BDIFF pour 100 interventions | 0,7 | 1,9 | 71e sur 95 |
+
+Bulletins réels 2024-2025, France (534 feux ≥ 1 ha) : le seuil 2 couvre 84 % des feux pour 18 % des jours ; le seuil 3, 30 % pour 3 %.
+
+Matrice de décision complète : `docs/matrice_decision.md`.
+
+---
+
+## 9. Prévisions
+
+Ajout du 10/12/2026 (`kpi/prevision.py`, `kpi/calcul_seance3.py` § 6 ; tables `s3_prevision_2027.csv`, `s3_backtest_annuel.csv`, `s3_backtest_saison.csv`, `s3_modele_*.csv` ; figure `s3_prevision_2027.png`).
+
+| Rhône, 2027 | Niveau ≥ 2, avec tendance | Niveau ≥ 2, sans tendance | Niveau 2 seul, avec tendance |
+|---|---|---|---|
+| Médiane | 15 | 5 | 14 |
+| Intervalle à 80 % | 1-55 | 0-27 | 2-48 |
+| P(> 38 jours) | 19,1 % | 4,8 % | 15,4 % |
+
+Backtest annuel (1991-2026) : 31/36 dans l'intervalle à 80 %. Backtest en saison (1991-2026) : 81 % au 1er juillet (erreur 8,1 jours), 83 % au 15 juillet (6,2), 83 % au 1er août (5,0) ; règle naïve : 9,4 ; 8,3 ; 5,7 jours. Modèle (test 2020-2025, 210 feux) : AUC 0,81 (IFM brut), 0,85 (IFM rapporté au seuil du département), 0,87 (modèle) ; à jours égaux, 168 puis 185 feux couverts.
+
+![Prévision 2027](resultats/s3_prevision_2027.png)
+
+---
+
+## 10. Ce qui reste à confirmer
 
 | Élément | Qui | Effet sur ce fichier |
 |---|---|---|
