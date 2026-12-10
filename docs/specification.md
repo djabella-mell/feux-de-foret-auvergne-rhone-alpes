@@ -1,6 +1,6 @@
 # Spécification du projet « Saison feux 2027 »
 
-Groupe G12 · MD5 HETIC · v2 du 09/12/2026 (v1 du 07/12/2026)
+Groupe G12 · MD5 HETIC · v4 du 10/12/2026 (v1 du 07/12/2026)
 
 ## 1. Décision à éclairer
 
@@ -17,7 +17,23 @@ C'est un **objectif de conception de la règle**, pas un objectif de performance
 
 ## 2 bis. Recommandation
 
-Déclencher dès le **niveau 2** à J+1, dans une **enveloppe de jours de niveau 2 votée avant la saison** (proposition : 38 jours, le maximum observé de 2006 à 2025), avec réexamen obligatoire au-delà de 38 jours de renfort cumulés. Options comparées, prix d'un feu couvert (13 jours au niveau 2, 128 au niveau 1), rendement de chaque enveloppe et questions au SDMIS : `docs/note_decision.md`. Simulation interactive : page « 0 · La décision » du tableau de bord. Le coût reste exprimé en jours tant que le coût d'une journée (M-5) n'est pas connu.
+Déclencher dès le **niveau 2** à J+1, dans une **enveloppe de jours de niveau 2 votée avant la saison** (proposition : 38 jours, le maximum observé de 2006 à 2025), avec réexamen obligatoire au-delà de 38 jours de renfort cumulés. Options comparées, prix d'un feu couvert (13 jours au niveau 2, 128 au niveau 1), rendement de chaque enveloppe et questions au SDMIS : `docs/note_decision.md`. Simulation interactive : page « 3 · Nos recommandations » du tableau de bord. Le coût reste exprimé en jours tant que le coût d'une journée (M-5) n'est pas connu.
+
+**Règles d'action** : `docs/matrice_decision.md` (cinq règles « si… alors… », avec propriétaire et échéance).
+
+**Réponse aux constats des chefs de centre** : 93 % des jours de niveau ≥ 2 sans feu ≥ 1 ha ; 29 % des feux d'été ≥ 1 ha un jour de niveau 1. L'indice mesure un danger, pas des feux : tout seuil est un arbitrage jours contre feux couverts.
+
+**Retour sur investissement** : seuil de rentabilité = un feu couvert doit éviter plus que le coût de 11 journées de renfort (Rhône) ; bilan le 15/10/2027 ; effet mesuré sur trois saisons (2029). Détail : `docs/note_decision.md`, § 6.
+
+## 2 ter. Prévisions
+
+| Question | Méthode | Résultat (Rhône) | Validation |
+|---|---|---|---|
+| Combien de jours de renfort en 2027 ? | loi binomiale négative avec tendance, 68 saisons 1959-2026, 20 000 tirages | médiane 15 jours ; 8 étés sur 10 entre 1 et 55 ; 19 % de risque de dépasser 38 jours | intervalle à 80 % juste 31 fois sur 36 (1991-2026) |
+| À ce rythme, où va la saison ? | analogues pondérés par le cumul à la même date | fin de saison, risque d'alerte, date d'épuisement de l'enveloppe | au 15 juillet : 30 fois sur 36, erreur 6 jours |
+| Un modèle choisit-il mieux les jours ? | régression logistique, 11 variables météo, test 2020-2025 | 88 % des feux couverts au lieu de 80 %, mêmes jours | AUC 0,87 contre 0,85 ; en test parallèle en 2027 |
+
+Code : `kpi/prevision.py` (utilisé tel quel par le tableau de bord) et `kpi/calcul_seance3.py`, § 6.
 
 ## 3. Indicateurs
 
