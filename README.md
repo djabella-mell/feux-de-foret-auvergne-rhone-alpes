@@ -23,30 +23,34 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 - `pipeline/` : script qui construit l'entrepôt à partir des silos (`python pipeline/construire_entrepot.py`)
   puis `python pipeline/sources_longues.py` : indice forêt météo reconstitué depuis 1958 (SAFRAN) et détections satellitaires FIRMS
 - `kpi/` : atelier 1 du groupe G12 (notebook, note PDF, résultats) ; séance 3 : `02_fiches_indicateurs.md` (référence, bruit, seuils d'alerte), `03_attribution.md` (plan d'attribution) et `calcul_seance3.py` (`pip install -r kpi/requirements.txt` puis `python kpi/calcul_seance3.py`)
-- `docs/note_decision.md` : **note de décision** pour la direction (recommandation, options, prix d'un feu couvert, enveloppe de jours, questions au SDMIS)
+- `docs/note_decision.md` : **note de décision** pour la direction (constats des chefs de centre, position du Rhône, seuil, enveloppe de jours, retour sur investissement, lieux, demandes au SDMIS)
+- `docs/matrice_decision.md` : **matrice de décision** (règles « si… alors… », propriétaire, échéance)
+- `docs/soutenance/` : script de la soutenance (5 minutes, 2 orateurs, sur les trois pages du tableau de bord, avec les réponses aux questions du jury) et version de secours du tableau de bord en PDF
+- `kpi/prevision.py` : prévisions (saison 2027, projection en cours de saison), partagées par le calcul et le tableau de bord
 - `docs/decisions.md` (journal des décisions) et `docs/specification.md` (décision, objectif chiffré, indicateurs)
 - `docs/rapport/` : rapport de projet complet (PDF)
-- `dashboard/` : tableau de bord Streamlit « Saison feux 2027 » (six pages, lues depuis `data/marts/`)
+- `dashboard/` : tableau de bord Streamlit « Saison feux 2027 » (trois pages : objectif et contexte, trois indicateurs, recommandations ; lues depuis `data/marts/` ; prévisions recalculées en direct par `kpi/prevision.py`)
 - `data/` (hors Git) : silos des sources d'origine (`data/bronze/`), base DuckDB qui les regroupe (`data/entrepot/feux_de_foret.duckdb`) et tables d'analyse exportées en Parquet (`data/marts/`)
 
 ## Lancer le tableau de bord
 
 ```bash
 pip install -r dashboard/requirements.txt
-streamlit run dashboard/Accueil.py
+python -m streamlit run dashboard/Accueil.py
 ```
 
 Le tableau de bord lit les fichiers de `data/marts/`. Pour les régénérer depuis les silos : `pip install -r pipeline/requirements.txt` puis `python pipeline/construire_entrepot.py` (4 à 5 minutes).
 
-| Page | Question | Graphiques |
+Trois pages, pensées pour une direction : on pose l'objectif, on montre trois indicateurs, on recommande.
+
+| Page | Contenu | Ce qu'on manipule |
 |---|---|---|
-| Accueil | Quel seuil, à quel coût ? | couverture et jours mobilisés par seuil |
-| 0 · La décision | Quelle enveloppe de jours, pour quelle couverture ? | options comparées, courbe enveloppe → couverture, prix d'un feu couvert par niveau, compteur d'alerte ; coût en euros si le coût d'une journée est saisi |
-| 1 · Le seuil | Que gagne-t-on à passer du seuil 3 au seuil 2 ? | barres groupées, haltères sur six variantes, rapport de rendement |
-| 2 · Le coût dépend de l'été | 2026 est-il une exception ? | calendrier des niveaux 2024-2026, chaleur sèche à Lyon-Bron depuis 1991 |
-| 3 · L'angle mort de la BDIFF | La base nationale suffit-elle pour le Rhône ? | interventions SDMIS et feux BDIFF par an, comparaison des départements |
-| 4 · Où renforcer | Quelles communes prépositionner ? | carte du boisement et des casernes, règle de repérage réglable |
-| 5 · Sources et méthode | D'où viennent les chiffres ? | sources, licences, règles qualité de la dernière exécution |
+| 1 · Objectif et contexte | la situation du Rhône, les deux arbitrages demandés, notre objectif chiffré, la démarche | — |
+| 2 · Ce que montrent les données | le travail en bref, puis trois indicateurs : feux couverts selon le niveau, jours de renfort à financer en 2027, forêt éloignée des casernes | survol des graphiques et de la carte |
+| 3 · Nos recommandations | quatre décisions (pourquoi, coût, quand et qui), simulateur d'enveloppe, calendrier et retour sur investissement, besoins au SDMIS | enveloppe de jours, coût d'une journée |
+
+Les indicateurs sont **notre choix** pour rendre les arbitrages mesurables ; la commande ne les impose pas. Le détail des
+calculs est dans `kpi/` et `docs/note_decision.md`, pas dans le tableau de bord.
 
 ## Sources
 
