@@ -1,5 +1,6 @@
-# Modèle de données cible et entrepôt v1 (18/11/2026)
+# Documentation technique de l'entrepôt (modèle de données cible v1, 18/11/2026)
 
+- **Livrable « modèle cible » (diagramme UML, lignage, annexe des sources) :** voir [rendu-modele-cible.md](rendu-modele-cible.md). Ce document-ci détaille la construction de l'entrepôt.
 - **Responsable :** Yakoub KEBAILI (pipeline et modèle) · **Relecture :** Melissa DJABELLA (cheffe de projet), Lynda LAZRI (qualité et conformité)
 - **Périmètre :** étapes 6 et 7 du cadrage (extraction en couches, consolidation multi-sources). Les couches **bronze** et **silver** sont construites. La couche **gold** (étoile, historisation, self-service) est seulement située : elle se conçoit en S4 et S5 (étapes 8 et 9).
 - **La base :** un seul fichier DuckDB, `data/entrepot/feux_de_foret.duckdb` (1 028 Mo), qui regroupe les cinq sources téléchargées. Il est construit par `pipeline/construire_entrepot.py` à partir des silos `data/bronze/`. Les données ne sont pas dans Git (section 6).

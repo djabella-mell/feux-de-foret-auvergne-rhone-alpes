@@ -5,7 +5,7 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 **Région :** Auvergne-Rhône-Alpes
 **Commanditaire :** direction du SDMIS 69 (Rhône et Métropole de Lyon). Commande « Saison feux 2027 », réponse attendue le 11 décembre 2026.
 
-## Rôles
+## Équipe et rôles
 
 | Rôle | Responsable de | Membre |
 |---|---|---|
@@ -14,12 +14,12 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 | Responsable qualité et conformité | Règles de qualité, tests, données personnelles | Lynda LAZRI |
 | Responsable pipeline et modèle | Chargement, consolidation, entrepôt | Yakoub KEBAILI |
 
-## Contenu
+## Où trouver quoi
 
 - `docs/analyse/` : analyses individuelles de la commande
 - `docs/glossaire.md` : glossaire du projet
 - `docs/sources/` : dossier de sources v1 (fiches d'identité, inventaire, matrice questions × sources, profils de qualité, tableau de minimisation, décision face au manque)
-- `docs/modele/` : modèle de données cible et entrepôt (couches bronze, silver et marts, consolidation multi-sources), règles de qualité et résultats
+- `docs/modele/` : [modèle cible](docs/modele/rendu-modele-cible.md) (diagramme UML, lignage, annexe des sources), [documentation technique de l'entrepôt](docs/modele/entrepot-technique.md) (couches bronze, silver et marts, consolidation multi-sources), [règles de qualité et résultats](docs/modele/regles-qualite.md), [dictionnaire](docs/modele/dictionnaire.md) et [catalogue](docs/modele/catalogue.md) des données
 - `pipeline/` : script qui construit l'entrepôt à partir des silos (`python pipeline/construire_entrepot.py`)
   puis `python pipeline/sources_longues.py` : indice forêt météo reconstitué depuis 1958 (SAFRAN) et détections satellitaires FIRMS
 - `kpi/` : atelier 1 du groupe G12 (notebook, note PDF, résultats) ; séance 3 : `02_fiches_indicateurs.md` (référence, bruit, seuils d'alerte), `03_attribution.md` (plan d'attribution) et `calcul_seance3.py` (`pip install -r kpi/requirements.txt` puis `python kpi/calcul_seance3.py`)
@@ -31,6 +31,16 @@ Projet MD5 · UE01.A Modélisation et pipelines de données · HETIC 2026-2027
 - `docs/rapport/` : rapport de projet complet (PDF)
 - `dashboard/` : tableau de bord Streamlit « Saison feux 2027 » (trois pages : objectif et contexte, trois indicateurs, recommandations ; lues depuis `data/marts/` ; prévisions recalculées en direct par `kpi/prevision.py`)
 - `data/` (hors Git) : silos des sources d'origine (`data/bronze/`), base DuckDB qui les regroupe (`data/entrepot/feux_de_foret.duckdb`) et tables d'analyse exportées en Parquet (`data/marts/`)
+
+## Branches
+
+| Branche | Usage |
+|---|---|
+| `main` | Version de référence des rendus. On n'y pousse pas directement : on y fusionne les branches de travail relues. |
+| `feat/<sujet>` | Une branche par lot de travail (ex. `feat/dossier-sources-v1`, `feat/modele-cible-v1`), fusionnée dans `main` une fois relue par un autre membre. |
+| `analyse/commande` | Analyses individuelles de la commande (déjà fusionnée). |
+
+Convention de commit : `type(portée): message` en français (`docs`, `feat`, `fix`, `chore`).
 
 ## Lancer le tableau de bord
 
