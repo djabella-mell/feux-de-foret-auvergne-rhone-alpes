@@ -1,0 +1,27 @@
+{
+  "retenus": {
+    "J2 région": 2009,
+    "F région": 2006,
+    "C2 région": 2006,
+    "R2 région": 2006,
+    "J2 Rhône": 2009
+  },
+  "groupe_comparaison": [
+    "03",
+    "42",
+    "63"
+  ],
+  "j2_rhone_2026": 84.0,
+  "j2_rhone_historique": [
+    0,
+    38
+  ],
+  "reperes_jours_rhone": {
+    "mediane_2006_2025": 9.5,
+    "p75": 23.25,
+    "p90": 37.1,
+    "max_2006_2025": 38,
+    "saison_2026": 84,
+    "saisons_sup_20_jours": 6
+  }
+}

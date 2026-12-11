@@ -1,0 +1,10 @@
+,valeur
+mediane_C2,0.6857142857142857
+plus_forte_baisse_fiable,-0.28787878787878796
+plus_forte_hausse_fiable,0.15630252100840336
+variation_abs_max_fiable,0.28787878787878796
+n_variations_fiables,9.0
+saisons_fiables,14.0
+p10_saisons_fiables,0.5321266968325792
+min_saisons_fiables,0.4411764705882353
+seuil_alerte_C2,0.39783549783549776

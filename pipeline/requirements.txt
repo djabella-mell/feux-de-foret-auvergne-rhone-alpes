@@ -1,0 +1,7 @@
+duckdb>=1.1
+pandas>=2.0
+pyogrio>=0.7
+shapely>=2.0
+py7zr>=0.20
+pyproj>=3.6
+scikit-learn>=1.3
